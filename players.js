@@ -1,6 +1,10 @@
 // Each distinct placeholder gets a different player for the whole card.
 const playerSlots=text=>[...new Set(text.match(/\{jugador(?:[1-9]\d*)?\}/g)||[])]
 function resolvePlayers(text,count,turn){
+ const offset=steps=>(turn-1+steps+count)%count+1
+ text=text.replaceAll('{derecha}',offset(1))
+          .replaceAll('{izquierda}',offset(-1))
+          .replaceAll('{enfrente}',offset(Math.floor(count/2)))
  const picked=new Map()
  const used=[turn]
  for(const slot of playerSlots(text)){
