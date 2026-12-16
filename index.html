@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="192.png">
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
-<script defer src="art.js"></script><script defer src="app.js"></script>
+<script defer src="art.js"></script><script defer src="players.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -24,8 +24,23 @@
 <main>
 <h1><img src="supernare.webp" alt="SUPERNARE³" width="1800" height="300"></h1>
 <section id="decks" aria-label="Mazos"></section>
-<button class="pill" id="random">Al azar</button>
+<div class="controls"><div id="turn" aria-live="polite"></div><button class="pill" id="random">Al azar</button></div>
 </main>
+<dialog id="setup" aria-labelledby="setupTitle">
+<form id="playersForm">
+<h2 id="setupTitle">Nueva partida</h2>
+<label for="count">¿Cuántos juegan?</label>
+<div class="counter">
+<button type="button" id="less" aria-label="Quitar un jugador">−</button>
+<input id="count" type="number" inputmode="numeric" min="2" step="1" required aria-describedby="order">
+<button type="button" id="more" aria-label="Sumar un jugador">+</button>
+</div>
+<p id="order" aria-live="polite"></p>
+<p id="warning"></p>
+<button id="start" class="primary">Empezar</button>
+<button id="cancel" type="button">Cancelar</button>
+</form>
+</dialog>
 <dialog id="panel"></dialog>
 <dialog id="game"><div id="shuffle" aria-hidden="true"></div><div class="fire" aria-hidden="true">
 <svg viewBox="0 0 160 190">
@@ -33,6 +48,6 @@
 <path fill="#ff60b0" d="M80 181C40 181 27 141 56 109Q55 128 66 130C57 96 94 83 90 57Q109 83 101 126L119 102Q141 174 80 181Z"/>
 <path fill="#ffeffc" d="M80 181Q50 174 76 145L86 116Q118 170 80 181Z"/>
 <g fill="#ff8fcd"><circle cx="22" cy="62" r="4"/><circle cx="125" cy="34" r="5"/><circle cx="48" cy="32" r="3"/></g>
-</svg><b>Picante</b></div><article><small></small><p></p><footer></footer></article><div class="actions"><button id="done">Listo</button></div></dialog>
+</svg><b>Picante</b></div><article><b id="current"></b><small></small><p></p><footer></footer></article><div class="actions"><button id="done">Listo</button></div></dialog>
 </body></html>
 

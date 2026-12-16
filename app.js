@@ -42,6 +42,7 @@ function updateDeck(b,i){
  b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
 }
 function paint(){
+ showTurn()
  const left=state.piles.map(a=>a.length)
  $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  $('decks').querySelectorAll('.deck').forEach((b,i)=>{
@@ -52,12 +53,13 @@ function paint(){
  random.onclick=()=>{
  const active=state.piles.flatMap((a,i)=>a.length?[i]:[])
  if(active.length) draw(active[Math.floor(Math.random()*active.length)],true)
- else restart()
+ else showSetup()
  }
 }
 function draw(i,randomDraw=false){
- if(state.open||!state.piles[i].length)return
- state.open=[i,state.piles[i].pop()]
+ if(!state.players||state.open||!state.piles[i].length)return
+ const j=state.piles[i].pop()
+ state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn)]
  save();tone()
  if(randomDraw&&!matchMedia('(prefers-reduced-motion: reduce)').matches)shufflePreview()
  else reveal(true)
@@ -107,13 +109,14 @@ let revealTimer
 function reveal(animate=false){
  const [i,j]=state.open
  game.style.setProperty('--tone',decks[i].color)
- const {text,category}=cards[i][j]
+ const {category}=cards[i][j]
+ $('current').textContent='Jugador '+state.turn
  const hot=category==='picante'
  const ignite=hot&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
  game.querySelector('article small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
- game.querySelector('p').textContent=text
+ game.querySelector('p').textContent=state.open[2]
  game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
  if(!game.open)game.showModal()
  if(ignite){
@@ -130,7 +133,9 @@ function finish(){
  if(!state.open)return
  clearTimeout(revealTimer)
  const i=state.open[0]
- state.open=null;save();game.close()
+ state.open=null
+ state.turn=state.turn%state.players+1
+ save();game.close();showTurn()
  updateDeck($('decks').querySelectorAll('.deck')[i],i)
  if(!state.piles.some(a=>a.length))paint()
 }
@@ -140,10 +145,8 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
-function restart(){
- state.piles=cards.map(shuffled);state.open=null;save();panel.close();paint()
-}
+$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',state.sound)
  $('sound').innerHTML=icon('<path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(state.sound?'<path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>':'<path d="m16 10 5 5m0-5-5 5"/>'))
@@ -162,22 +165,23 @@ async function init(){
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
+  players:old?.players,
+  turn:old?.turn||1,
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
   sound:old?.sound??false,
   open:old?.open&&cards[old.open[0]]&&unchanged(old.open[0])?old.open:null
  }
+ if(state.players)preparePiles()
  save();paint();soundIcon()
  $('sound').onclick=()=>{state.sound=!state.sound;save();soundIcon();tone()}
  $('settings').onclick=()=>{
- const total=cards.flat().length
+ const total=cards.flat().filter(card=>playerSlots(card.text).length<state.players).length
  modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="toggle">Sonido '+(state.sound?'activado':'desactivado')+'</button><button id="reset">Nueva partida</button>')
  $('toggle').onclick=()=>{$('sound').click();$('settings').click()}
- $('reset').onclick=()=>{
- modal('¿Volver a mezclar?','<p>Se pierde el progreso de esta partida. Todas las cartas volverán a estar disponibles.</p><button class="primary" id="yes">Mezclar y empezar</button><button id="no">Cancelar</button>')
- $('yes').onclick=restart;$('no').onclick=()=>panel.close()
+ $('reset').onclick=()=>showSetup()
  }
- }
- if(state.open)reveal()
+ if(!state.players)showSetup(true)
+ else if(state.open)reveal()
 }
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
