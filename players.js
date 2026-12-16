@@ -38,13 +38,14 @@ function showSetup(resume=false){
  const progress=state.piles.some((pile,i)=>pile.length<cards[i].length)
  $('setupTitle').textContent=resume&&progress?'Configurar partida':'Nueva partida'
  $('start').textContent=resume&&progress?'Continuar':'Empezar'
- $('warning').textContent=!resume&&progress?'Al empezar se mezclan los dos mazos y se reemplaza la partida anterior.':''
+ $('warning').textContent=!resume&&(progress||Object.values(state.shots).some(Boolean))?'Al empezar se mezclan los mazos y se reinician los turnos y los shots.':''
  $('playersForm').onsubmit=e=>{
   e.preventDefault()
   if(!valid())return
   state.players=input.valueAsNumber
   state.turn=1
   if(!resume){
+   state.shots={}
    state.open=null
    state.piles=cards.map(shuffled)
   }
@@ -79,4 +80,40 @@ function changeTurn(direction){
  else state.turn=state.turn%state.players+1
  save()
  showTurn()
+}
+
+function showShots(){
+ modal('Shots', '<div id="shotList" role="list" aria-label="Shots por jugador"></div><div id="served" role="status"></div><button id="backSettings">Volver a ajustes</button>')
+ const list=$('shotList')
+ function total(){
+  const sum=Object.values(state.shots).reduce((a,b)=>a+b,0)
+  $('served').textContent='Uriel sirvió la cantidad '+sum+(sum===1?' shot':' shots')
+ }
+ function addRow(i){
+  const row=document.createElement('div')
+  row.setAttribute('role','listitem')
+  row.innerHTML=`<strong>Jugador ${i}</strong><button aria-label="Restar un shot al jugador ${i}">−</button><output></output><button aria-label="Sumar un shot al jugador ${i}">+</button>`
+  const [minus,plus]=row.querySelectorAll('button')
+  const count=row.querySelector('output')
+  function render(){
+   count.value=state.shots[i]||0
+   minus.disabled=!state.shots[i]
+  }
+  function change(delta){
+   state.shots[i]=Math.max(0,(state.shots[i]||0)+delta)
+   render();total();save()
+  }
+  minus.onclick=()=>change(-1)
+  plus.onclick=()=>change(1)
+  render()
+  list.append(row)
+ }
+ // Load additional rows on scroll for very large groups.
+ function more(){
+  const end=Math.min(state.players,list.childElementCount+100)
+  for(let i=list.childElementCount+1;i<=end;i++)addRow(i)
+ }
+ list.onscroll=()=>{if(list.scrollHeight-list.scrollTop-list.clientHeight<150)more()}
+ more();total()
+ $('backSettings').onclick=()=>$('settings').click()
 }

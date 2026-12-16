@@ -183,6 +183,7 @@ async function init(){
  state={
   hashes,
   players:old?.players,
+  shots:old?.shots??{},
   turn:old?.turn||1,
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
   sound:old?.sound??false,
@@ -193,8 +194,9 @@ async function init(){
  $('sound').onclick=()=>{state.sound=!state.sound;save();soundIcon();tone()}
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>playerSlots(card.text).length<state.players).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="toggle">Sonido '+(state.sound?'activado':'desactivado')+'</button><button id="reset">Nueva partida</button>')
+ modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="shots">Shots por jugador</button><button id="toggle">Sonido '+(state.sound?'activado':'desactivado')+'</button><button id="reset">Nueva partida</button>')
  $('toggle').onclick=()=>{$('sound').click();$('settings').click()}
+ $('shots').onclick=showShots
  $('reset').onclick=()=>showSetup()
  }
  if(!state.players)showSetup(true)
