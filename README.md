@@ -30,3 +30,5 @@ En cards.json, usá «el jugador {jugador}» para elegir al azar a alguien difer
 Solo Al azar ofrece un cambio por turno al mazo opuesto si quedan cartas. Ambas cartas se consumen. Listo avanza el turno.
 
 Agregá {secreto} al texto para habilitar el sorteo privado de un solo uso. El resultado no se guarda. Tanto {secreto} como {dosIzquierda} requieren al menos tres participantes. {pasos} sortea una distancia entre 1 y la cantidad de jugadores menos uno.
+
+Tocá el indicador de turno para editar los asientos. Las flechas recorren el orden físico. Listo suma una jugada por participante y salta a quienes ya jugaron. Al completar la ronda se deshacen los cambios temporales.

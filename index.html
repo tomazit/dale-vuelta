@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="192.png">
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
-<script defer src="art.js"></script><script defer src="players.js"></script><script defer src="app.js"></script>
+<script defer src="art.js"></script><script defer src="players.js"></script><script defer src="seats.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -26,7 +26,7 @@
 <section id="decks" aria-label="Mazos"></section>
 <div class="controls"><div class="turn-picker" role="group" aria-label="Cambiar turno">
 <button id="prevPlayer" aria-label="Jugador anterior"></button>
-<div id="turn" aria-live="polite"></div>
+<button id="seatButton" aria-label="Ver y editar posiciones"><span id="turn" aria-live="polite"></span><span id="track"><i></i></span><span id="roundInfo"></span></button>
 <button id="nextPlayer" aria-label="Jugador siguiente"></button>
 </div><button class="pill" id="random">Al azar</button></div>
 </main>
@@ -44,6 +44,19 @@
 <button id="start" class="primary">Empezar</button>
 <button id="cancel" type="button">Cancelar</button>
 </form>
+</dialog>
+<dialog id="seating" aria-labelledby="seatTitle">
+<button class="close" id="seatClose" aria-label="Cerrar">✕</button>
+<h2 id="seatTitle">Posiciones</h2>
+<p id="seatHint"></p>
+<div id="lineup"></div>
+<p class="legend">Rosa · Turno actual　 ✓ Ya jugó</p>
+<label>Jugador<select id="who"></select></label>
+<label>Movimiento<select id="move"><option value="right">A la derecha de</option><option value="left">A la izquierda de</option><option value="swap">Intercambiar lugar con</option></select></label>
+<label id="destLabel">Jugador de referencia<select id="dest"></select></label>
+<label class="temporary"><input type="checkbox" id="temporary"> Solo hasta terminar la ronda</label>
+<button class="primary" id="applySeat">Guardar cambio</button>
+<button id="skipSeat">No se movieron</button>
 </dialog>
 <dialog id="panel"></dialog>
 <dialog id="game"><div id="shuffle" aria-hidden="true"></div><div class="fire" aria-hidden="true">

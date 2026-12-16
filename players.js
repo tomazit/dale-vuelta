@@ -4,7 +4,7 @@ function eligible(text,count){
  return playerSlots(text).length<count && (count>=3||!/{dosIzquierda}|{secreto}/.test(text))
 }
 function resolvePlayers(text,count,turn){
- const offset=steps=>(turn-1+steps+count)%count+1
+ const offset=steps=>state.order[(state.order.indexOf(turn)+steps+count)%count]
  text=text.replaceAll('{derecha}',offset(1))
           .replaceAll('{izquierda}',offset(-1))
           .replaceAll('{enfrente}',offset(Math.floor(count/2)))
@@ -30,13 +30,13 @@ function resolvePlayers(text,count,turn){
 
 function showSetup(resume=false){
  const setup=$('setup'),input=$('count')
- const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber>=2
+ const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=10000&&input.valueAsNumber>=2
  function refresh(){
   const n=input.valueAsNumber
   $('less').disabled=!valid()||n===2
   $('more').disabled=!valid()||n===Number.MAX_SAFE_INTEGER
   $('start').disabled=!valid()
-  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. Empieza el jugador 1.':'Ingresá un número entero de 2 o más.'
+  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. Empieza el jugador 1.':'Ingresá un número entero entre 2 y 10000.'
  }
  panel.close()
  input.value=state.players||15
@@ -56,6 +56,7 @@ function showSetup(resume=false){
   if(!valid())return
   state.players=input.valueAsNumber
   state.turn=1
+  initSeats()
   if(!resume){
    state.shots={}
    state.open=null
@@ -82,14 +83,14 @@ function showTurn(){
  const active=state.players&&state.piles.some(pile=>pile.length)
  $('prevPlayer').hidden=$('nextPlayer').hidden=!active
  if(!state.players){$('turn').textContent='';return}
+ renderProgress()
  $('turn').textContent=active||state.open
   ?'Jugador '+state.turn+' de '+state.players:'Partida terminada'
 }
 
 function changeTurn(direction){
  if(!state.players||state.open||!state.piles.some(pile=>pile.length))return
- if(direction<0)state.turn=state.turn===1?state.players:state.turn-1
- else state.turn=state.turn%state.players+1
+ state.turn=neighbor(state.turn,direction)
  save()
  showTurn()
 }

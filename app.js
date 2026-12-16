@@ -159,7 +159,7 @@ function finish(){
  clearTimeout(revealTimer)
  const i=state.open[0]
  state.open=null
- state.turn=state.turn%state.players+1
+ completeTurn()
  save();game.close();showTurn()
  updateDeck($('decks').querySelectorAll('.deck')[i],i)
  if(!state.piles.some(a=>a.length))paint()
@@ -175,7 +175,7 @@ $('swap').onclick=()=>{
  game.close()
  draw(1-i,false,true)
 }
-$('done').onclick=finish
+$('done').onclick=()=>{if(!promptMove())finish()}
 function modal(title,body){
  panel.innerHTML='<button class="close" aria-label="Cerrar">✕</button><h2>'+title+'</h2>'+body
  panel.querySelector('button').onclick=()=>panel.close()
@@ -209,11 +209,12 @@ async function init(){
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
   open:old?.open&&cards[old.open[0]]&&unchanged(old.open[0])?old.open:null
  }
- if(state.players)preparePiles()
+ if(state.players){initSeats(old);preparePiles()}
  save();paint()
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button>')
+ modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button>')
+ $('positions').onclick=()=>{panel.close();editSeats()}
  $('shots').onclick=showShots
  $('reset').onclick=()=>showSetup()
  }
