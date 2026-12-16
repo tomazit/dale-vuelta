@@ -61,8 +61,8 @@ function draw(i,randomDraw=false,swap=false){
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion)swapPreview()
- else if(randomDraw&&motion)shufflePreview()
+ if(swap&&motion&&state.gaia)swapPreview()
+ else if(randomDraw&&motion&&(state.gaia||state.round!==ROUNDS))shufflePreview()
  else reveal(true)
 }
 // Cycle through the backs, always landing on the already saved card.
@@ -89,7 +89,7 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const backs=[...preview.children].filter(b=>state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
+ const backs=[...preview.children].filter(b=>!state.gaia?b.dataset.kind==="normal"&&(state.round!==ROUNDS||b.classList.contains("reto")):state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
  const count=backs.length
  const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
@@ -191,15 +191,24 @@ function modal(title,body){
  if(!panel.open)panel.showModal()
 }
 
+let data
+const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
+function configureCards(gaia,count){
+ cards=decks.map(({key},i)=>
+  (gaia?variants[i]:['normal']).flatMap(category=>data[key][category]
+   .filter(text=>gaia||!data.soloGaia.includes(text)).map(text=>({text,category})))
+ )
+ if(!gaia){
+  const extra=Math.max(0,count*ROUNDS-cards.flat().length)
+  cards[1].push(...data.reserva.slice(0,extra).map(text=>({text,category:'normal'})))
+ }
+}
 async function init(){
  const res=await fetch('cards.json')
- const data=await res.json()
- cards=decks.map(({key},i)=>
-  variants[i].flatMap(category=>data[key][category].map(text=>({text,category})))
- )
- const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
+ data=await res.json()
  let old
  try{old=JSON.parse(localStorage.getItem('dale-vuelta'))}catch{}
+ configureCards(old?.gaia??true,old?.players)
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
  // Insert the new group cards without replaying previously consumed challenges.
@@ -217,6 +226,7 @@ async function init(){
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
+  gaia:old?.gaia??true,
   players:old?.players,
   nico:old?.nico,
   shots:old?.shots??{},
@@ -229,6 +239,7 @@ async function init(){
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
  modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
+ $('changeNico').hidden=!state.gaia
  $('changeNico').onclick=editNico
  $('positions').onclick=()=>{panel.close();editSeats()}
  $('debug').onclick=debugLogin
@@ -237,7 +248,7 @@ async function init(){
  }
  if(!state.players)showSetup(true)
  else if(state.open)reveal()
- else if(!state.nico)editNico()
+ else if(state.gaia&&!state.nico)editNico()
 }
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')

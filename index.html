@@ -39,7 +39,7 @@
 <input id="count" type="number" inputmode="numeric" min="2" max="23" step="1" required aria-describedby="order">
 <button type="button" id="more" aria-label="Sumar un jugador">+</button>
 </div>
-<label for="nico">¿Qué número tiene Nico?</label><select id="nico" required></select>
+<label class="gaiaToggle">Modo Gaia<input type="checkbox" id="gaia" role="switch" checked></label><div id="nicoBox"><label for="nico">¿Qué número tiene Nico?</label><select id="nico" required></select></div>
 <p id="order" aria-live="polite"></p>
 <p id="warning"></p>
 <button id="start" class="primary">Empezar</button>

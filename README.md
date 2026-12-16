@@ -36,3 +36,5 @@ Tocá el indicador de turno para editar los asientos. Las flechas recorren el or
 Cada partida dura cinco rondas, con 2 a 23 jugadores. Se garantiza al menos un SUPERRETO GRUPAL en cada ronda y uno individual desde la tercera. Se reservan los turnos necesarios para completarlos. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.
 
 El número de Nico se elige al empezar y se puede corregir en Ajustes. La ronda 5 solo permite SUPERRETOS individuales y grupales.
+
+Modo Gaia está activo por defecto. Al apagarlo se excluyen todas las categorías SUPER y las preguntas de soloGaia. Para más de 15 jugadores se añaden los retos normales de reserva necesarios. La última ronda usa solo retos normales.

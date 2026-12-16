@@ -4,7 +4,7 @@ function remainingTurns(){
  return (ROUNDS-state.round+1)*state.players-state.played.length
 }
 function requiredKind(){
- if(!state.players||finished())return null
+ if(!state.gaia||!state.players||finished())return null
  const pending=[]
  if(!state.groupDone)pending.push('grupal')
  if(state.round>=UNLOCK&&!state.superDone)pending.push('picante')
@@ -25,6 +25,7 @@ function available(i){
  if(finished())return []
  const pile=state.piles[i],forced=requiredKind()
  if(!i)return forced||state.round===ROUNDS?[]:pile
+ if(!state.gaia)return state.round===ROUNDS||pile.length>state.players?pile:[]
  const reserve=ROUNDS-(state.round||1)
  const groups=specialCount('grupal'),individuals=specialCount('picante')
  const spare=specialBudget()>0
@@ -39,5 +40,5 @@ function available(i){
 function refreshDecks(){
  $('decks').querySelectorAll('.deck').forEach((b,i)=>updateDeck(b,i))
  random.innerHTML=shuffleIcon+(finished()||!decks.some((_,i)=>available(i).length)?'Nueva partida':'Al azar')
- $('rule').textContent=finished()?'¡Completaron las 5 rondas!':state.round===ROUNDS?'Ronda final · Solo SUPERRETOS':requiredKind()==='grupal'?'Turno de SUPERRETO GRUPAL':requiredKind()?'Turno de SUPERRETO':!state.groupDone?'SUPERRETO GRUPAL pendiente':''
+ $('rule').textContent=finished()?'¡Completaron las 5 rondas!':!state.gaia?(state.round===ROUNDS?'Ronda final · Solo retos normales':'Modo Gaia desactivado'):state.round===ROUNDS?'Ronda final · Solo SUPERRETOS':requiredKind()==='grupal'?'Turno de SUPERRETO GRUPAL':requiredKind()?'Turno de SUPERRETO':!state.groupDone?'SUPERRETO GRUPAL pendiente':''
 }

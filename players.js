@@ -48,16 +48,20 @@ function editNico(){
 }
 function showSetup(resume=false){
  const setup=$('setup'),input=$('count')
+ const gaia=$('gaia')
+ gaia.checked=true
+ gaia.onchange=refresh
  const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=23&&input.valueAsNumber>=2
  function refresh(){
   const n=input.valueAsNumber
+  $('nicoBox').hidden=$('nico').disabled=!gaia.checked
   const selected=$('nico').value
   $('nico').innerHTML=nicoOptions(valid()?n:0)
   $('nico').value=selected||''
   $('less').disabled=!valid()||n===2
   $('more').disabled=!valid()||n===23
   $('start').disabled=!valid()
-  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual. En la quinta solo hay SUPERRETOS.':'Ingresá un número entero entre 2 y 23.'
+  $('order').textContent=valid()&&!gaia.checked?'Solo verdades y retos normales, sin contenido sexual explícito. En la quinta ronda solo hay retos normales.':valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual. En la quinta solo hay SUPERRETOS.':'Ingresá un número entero entre 2 y 23.'
  }
  panel.close()
  input.value=state.players||15
@@ -76,10 +80,13 @@ function showSetup(resume=false){
   e.preventDefault()
   if(!valid())return
   state.players=input.valueAsNumber
-  state.nico=Number($('nico').value)
+  state.gaia=gaia.checked
+  configureCards(state.gaia,state.players)
+  state.hashes=cards.map(fingerprint)
+  state.nico=state.gaia?Number($('nico').value):null
   state.turn=1
   initSeats()
-  if(!resume){
+  if(!resume||!state.gaia){
    state.shots={}
    state.open=null
    state.piles=cards.map(shuffled)

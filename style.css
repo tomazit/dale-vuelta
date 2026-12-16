@@ -219,3 +219,9 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 footer:empty{display:none}
 
 #nico,#nicoEdit{display:block;width:100%;padding:12px;margin:10px 0;border-radius:14px;border:1px solid var(--line);background:#290017;color:white;font:600 17px var(--font)}
+
+.gaiaToggle{display:flex;align-items:center;justify-content:space-between;margin:16px 0;padding:12px 16px;background:#490027;border:1px solid var(--line);border-radius:18px}
+#gaia{appearance:none;width:56px;height:32px;background:#70606a;border-radius:32px;margin:0;padding:4px;cursor:pointer}
+#gaia:checked{background:#ff329c}
+#gaia:before{content:"";display:block;border-radius:50%;width:24px;height:24px;background:white;transition:transform .18s}
+#gaia:checked:before{transform:translateX(24px)}
