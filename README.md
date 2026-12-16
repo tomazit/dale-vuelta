@@ -18,3 +18,5 @@ Para probar en una computadora, ejecutá python -m http.server 8000 --bind 127.0
 - art.js contiene las ilustraciones SVG y style.css define el diseño.
 - sw.js guarda los archivos sin conexión. Incrementá el número de cacheName en cada publicación y actualizá files si agregás recursos. Cerrá todas las ventanas del juego y volvé a abrirlo para usar la versión nueva.
 - La fuente Plus Jakarta Sans se distribuye localmente con su licencia en LICENSE.
+
+El logo y los fondos se renderizaron a partir de la escena del contador SUPERNARE³. Orbitron se distribuye con su licencia en OFL.txt.

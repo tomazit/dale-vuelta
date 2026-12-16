@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id)
 const decks=[
- {key:'verdad',name:'Verdad',color:'#b99afa',edge:'#896cc7'},
- {key:'reto',name:'Reto',color:'#ff806e',edge:'#c75849'}
+ {key:'verdad',name:'Verdad',color:'#ffe4f6',edge:'#bc76a6'},
+ {key:'reto',name:'Reto',color:'#ff60b8',edge:'#e30070'}
 ]
 const panel=$('panel'),game=$('game'),random=$('random')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
@@ -43,7 +43,7 @@ function updateDeck(b,i){
 }
 function paint(){
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=decks.map(({name,color,edge},i)=>`<button class="deck" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
+ $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  $('decks').querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)
@@ -64,8 +64,8 @@ function draw(i,randomDraw=false){
 }
 // Cycle through the four backs, always landing on the already saved card.
 const preview=$('shuffle')
-preview.innerHTML=decks.flatMap(({name,color,edge},i)=>[false,true].map(hot=>
- `<div class="deck${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small>${hot?'Picante':'Normal'}</small></div>`
+preview.innerHTML=decks.flatMap(({key,name,color,edge},i)=>[false,true].map(hot=>
+ `<div class="deck ${key}${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small>${hot?'Picante':'Normal'}</small></div>`
 )).join('')
 let previewFrame
 function shufflePreview(){
