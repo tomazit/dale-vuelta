@@ -42,7 +42,7 @@ function updateDeck(b,i){
 }
 function paint(){
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small></button>`).join('')
+ $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  document.querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)
