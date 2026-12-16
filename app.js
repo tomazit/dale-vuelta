@@ -31,10 +31,20 @@ function tone(){
  o.connect(g).connect(audio.destination);o.start();o.stop(t+.17)
  }catch{}
 }
+function updateDeck(b,i){
+ const pile=state.piles[i], n=pile.length
+ const spicy=cards[i][pile[n-1]]?.category==='picante'
+ b.classList.toggle('hot',spicy)
+ b.disabled=!n
+ b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
+}
 function paint(){
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}" ${left[i]?'':'disabled'}>${artwork(i)}<strong>${n}</strong><small>${left[i]?left[i]+(left[i]===1?' carta':' cartas'):'Agotado'}</small></button>`).join('')
- document.querySelectorAll('.deck').forEach((b,i)=>b.onclick=()=>draw(i))
+ $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small><b>🔥 Picante</b></button>`).join('')
+ document.querySelectorAll('.deck').forEach((b,i)=>{
+  updateDeck(b,i)
+  b.onclick=()=>draw(i)
+ })
  random.innerHTML=shuffleIcon+(left.some(Boolean)?'Al azar':'Nueva partida')
  random.onclick=()=>{
  const active=state.piles.flatMap((a,i)=>a.length?[i]:[])
@@ -75,8 +85,7 @@ function finish(){
  clearTimeout(revealTimer)
  const i=state.open[0]
  state.open=null;save();game.close()
- const b=document.querySelectorAll('.deck')[i],n=state.piles[i].length
- b.disabled=!n;b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
+ updateDeck(document.querySelectorAll('.deck')[i],i)
  if(!state.piles.some(a=>a.length))paint()
 }
 $('done').onclick=finish
@@ -85,7 +94,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si aparece fuego, te tocó una picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.<br><b>Yo nunca nunca</b> · Quienes lo hicieron levantan la mano.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.<br><b>Yo nunca nunca</b> · Quienes lo hicieron levantan la mano.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 function restart(){
  state.piles=cards.map(shuffled);state.open=null;save();panel.close();paint()
 }
