@@ -35,12 +35,14 @@ function updateDeck(b,i){
  const pile=state.piles[i], n=pile.length
  const spicy=cards[i][pile[n-1]]?.category==='picante'
  b.classList.toggle('hot',spicy)
+ if(spicy)b.setAttribute('aria-description','La próxima carta es picante')
+ else b.removeAttribute('aria-description')
  b.disabled=!n
  b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
 }
 function paint(){
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small><b>🔥 Picante</b></button>`).join('')
+ $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small></button>`).join('')
  document.querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)

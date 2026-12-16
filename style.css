@@ -80,7 +80,7 @@ h1{font-size:6vw}
 @keyframes embers{from{transform:translateY(30px);opacity:0}40%{opacity:1}to{transform:translateY(-24px);opacity:0}}
 @keyframes flip{from{opacity:0;visibility:hidden;transform:perspective(1100px) rotateY(88deg) scale(.85)}1%{visibility:visible}}
 
-.deck b,.deck .blaze{display:none}
+.deck .blaze{display:none}
 .deck.hot{
  background:linear-gradient(180deg,#ff7b37 0%,#ffbd6b 30%,#ffd68c 65%,#ffad56 90%);
  box-shadow:inset 0 0 0 2px #ffd897,0 3px #e14618,0 5px var(--ink),0 8px #ff6b24,0 7px 36px #ff57194d,var(--shadow)
@@ -90,10 +90,4 @@ h1{font-size:6vw}
 .blaze path:nth-child(2){animation-delay:-1s}
 .blaze path:nth-child(3){animation-delay:-.5s}
 @keyframes burn{to{transform:scaleY(.86)}}
-.deck.hot b{
- display:flex;align-items:center;justify-content:center;
- position:absolute;inset:6% auto auto 50%;transform:translateX(-50%);
- white-space:nowrap;font-size:5.2cqw;color:#fff5d8;background:#421a19;
- border:1px solid #ffdb89;border-radius:var(--pill);padding:1.6cqw 4cqw
-}
 .deck.hot small{opacity:1}
