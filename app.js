@@ -45,13 +45,16 @@ function paint(){
 function draw(i){
  if(state.open||!state.piles[i].length)return
  state.open=[i,state.piles[i].pop()]
- save();tone();reveal()
+ save();tone();reveal(true)
 }
-function reveal(){
+function reveal(animate=false){
  const [i,j]=state.open
  game.style.setProperty('--tone',colors[i])
- game.querySelector('small').textContent=names[i]
- game.querySelector('p').textContent=cards[i][j]
+ const {text,category}=cards[i][j]
+ const hot=category==='picante'
+ game.classList.toggle('ignite',hot&&animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ game.querySelector('small').textContent=names[i]+(hot?' · 🔥 Picante':' · Normal')
+ game.querySelector('p').textContent=text
  game.querySelector('footer').textContent=['Respondé o pasá','Hacé el reto o pasá','Levantá la mano si te pasó'][i]
  game.showModal()
 }
@@ -70,7 +73,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar».</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.<br><b>Yo nunca nunca</b> · Quienes lo hicieron levantan la mano.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tanto «Pasar» como «Listo» descartan la carta.</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si aparece fuego, te tocó una picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.<br><b>Yo nunca nunca</b> · Quienes lo hicieron levantan la mano.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tanto «Pasar» como «Listo» descartan la carta.</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 function restart(){
  state.piles=cards.map(shuffled);state.open=null;save();panel.close();paint()
 }
@@ -80,11 +83,26 @@ function soundIcon(){
 }
 async function init(){
  const res=await fetch('cards.json')
- cards=await res.json()
- const version=JSON.stringify(cards).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
+ const data=await res.json()
+ cards=['verdad','reto','nunca'].map(key=>
+  ['normal','picante'].flatMap(category=>data[key][category].map(text=>({text,category})))
+ )
+ const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
+ const version=fingerprint(cards)
  let old
  try{old=JSON.parse(localStorage.getItem('dale-vuelta'))}catch{}
  state=old?.version===version?old:{version,piles:cards.map(shuffled),sound:old?.sound??false,open:null}
+ // Keep unchanged decks, including games saved before categories existed.
+ const hashes=cards.map(fingerprint)
+ if(old?.version!==version&&old?.piles){
+  cards.forEach((deck,i)=>{
+   if(old.hashes?.[i]===hashes[i]||(old.version===-674018140&&i>0)){
+    state.piles[i]=old.piles[i]
+    if(old.open?.[0]===i)state.open=old.open
+   }
+  })
+ }
+ state.hashes=hashes
  save();paint();soundIcon()
  $('sound').onclick=()=>{state.sound=!state.sound;save();soundIcon();tone()}
  $('settings').onclick=()=>{
