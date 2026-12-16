@@ -9,10 +9,9 @@ $('prevPlayer').innerHTML=icon('<path d="M20 12H4m7-7-7 7 7 7"/>')
 $('nextPlayer').innerHTML=icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')
 $('prevPlayer').onclick=()=>changeTurn(-1)
 $('nextPlayer').onclick=()=>changeTurn(1)
-$('help').innerHTML=icon('<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 13.5M12 17h.01"/>')
 $('settings').innerHTML=icon('<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>')
 const shuffleIcon=icon('<path d="M3 6h2q3 0 6 6t6 6h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m4-6q2-3 4-3h4m-3-3 3 3-3 3"/>')
-let cards,state,audio,volatile=false
+let cards,state,volatile=false
 function shuffled(list){
  const a=list.map((_,i)=>i)
  for(let i=a.length-1;i>0;i--){
@@ -24,17 +23,6 @@ function shuffled(list){
 function save(){
  try{localStorage.setItem('dale-vuelta',JSON.stringify(state))}
  catch{if(!volatile){volatile=true;alert('No se pudo guardar. Podés jugar mientras esta página siga abierta.')}}
-}
-function tone(){
- if(!state.sound)return
- try{
- audio??=new (window.AudioContext||window.webkitAudioContext)()
- audio.resume()
- const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
- o.frequency.setValueAtTime(540,t);o.frequency.exponentialRampToValueAtTime(800,t+.08)
- g.gain.setValueAtTime(.055,t);g.gain.exponentialRampToValueAtTime(.001,t+.16)
- o.connect(g).connect(audio.destination);o.start();o.stop(t+.17)
- }catch{}
 }
 function superLogo(i){
  const label='SUPER'+decks[i].name.toUpperCase()
@@ -67,7 +55,7 @@ function draw(i,randomDraw=false,swap=false){
  if(!state.players||state.open||!state.piles[i].length)return
  const j=state.piles[i].pop()
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
- save();tone()
+ save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
  if(swap&&motion)swapPreview()
  else if(randomDraw&&motion)shufflePreview()
@@ -184,12 +172,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Solo «Al azar» permite cambiar una vez al otro mazo si quedan cartas. La primera se descarta y seguís en el mismo turno. Las llamas anuncian una SUPERVERDAD o un SUPERRETO.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 
-function soundIcon(){
- $('sound').setAttribute('aria-pressed',state.sound)
- $('sound').innerHTML=icon('<path d="M3 9h4l5-4v14l-5-4H3Z"/>'+(state.sound?'<path d="M16 9q3 3 0 6m3-9q6 6 0 12"/>':'<path d="m16 10 5 5m0-5-5 5"/>'))
-}
 async function init(){
  const res=await fetch('cards.json')
  const data=await res.json()
@@ -208,16 +191,13 @@ async function init(){
   shots:old?.shots??{},
   turn:old?.turn||1,
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
-  sound:old?.sound??false,
   open:old?.open&&cards[old.open[0]]&&unchanged(old.open[0])?old.open:null
  }
  if(state.players)preparePiles()
- save();paint();soundIcon()
- $('sound').onclick=()=>{state.sound=!state.sound;save();soundIcon();tone()}
+ save();paint()
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>playerSlots(card.text).length<state.players).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="shots">Shots por jugador</button><button id="toggle">Sonido '+(state.sound?'activado':'desactivado')+'</button><button id="reset">Nueva partida</button>')
- $('toggle').onclick=()=>{$('sound').click();$('settings').click()}
+ modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button>')
  $('shots').onclick=showShots
  $('reset').onclick=()=>showSetup()
  }

@@ -14,7 +14,7 @@ Para probar en una computadora, ejecutá python -m http.server 8000 --bind 127.0
 ## Mantenimiento
 
 - cards.json contiene dos mazos (verdad y reto), cada uno con dos listas (normal y picante). Evitá duplicados. Al actualizar se vuelven a mezclar los mazos que cambiaron.
-- app.js controla los turnos, el sonido y el guardado en LocalStorage. Jugá desde una sola pestaña. El progreso queda en ese navegador o instalación.
+- app.js controla los turnos y el guardado en LocalStorage. Jugá desde una sola pestaña. El progreso queda en ese navegador o instalación.
 - art.js contiene las ilustraciones SVG y style.css define el diseño.
 - sw.js guarda los archivos sin conexión. Incrementá el número de cacheName en cada publicación y actualizá files si agregás recursos. Cerrá todas las ventanas del juego y volvé a abrirlo para usar la versión nueva.
 - La fuente Plus Jakarta Sans se distribuye localmente con su licencia en LICENSE.
