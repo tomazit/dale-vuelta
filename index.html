@@ -24,7 +24,11 @@
 <main>
 <h1><img src="supernare.webp" alt="SUPERNARE³" width="1800" height="300"></h1>
 <section id="decks" aria-label="Mazos"></section>
-<div class="controls"><div id="turn" aria-live="polite"></div><button class="pill" id="random">Al azar</button></div>
+<div class="controls"><div class="turn-picker" role="group" aria-label="Cambiar turno">
+<button id="prevPlayer" aria-label="Jugador anterior"></button>
+<div id="turn" aria-live="polite"></div>
+<button id="nextPlayer" aria-label="Jugador siguiente"></button>
+</div><button class="pill" id="random">Al azar</button></div>
 </main>
 <dialog id="setup" aria-labelledby="setupTitle">
 <form id="playersForm">

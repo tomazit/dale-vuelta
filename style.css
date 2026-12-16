@@ -106,7 +106,9 @@ footer{font-size:15px;color:var(--ink)}
 }
 
 .controls,.counter{display:flex;align-items:center;justify-content:center;gap:18px}
-#turn{color:#ffdaec;font-weight:800;background:#17000dea;border:1px solid var(--line);border-radius:var(--pill);padding:14px 21px}
+.turn-picker{display:flex;align-items:center;justify-content:center;color:#ffdaec;font-weight:800;background:#17000dea;border:1px solid var(--line);border-radius:var(--pill);padding:2px}
+.turn-picker button{width:48px;height:48px;padding:0;color:var(--accent);border:0;background:none}
+#turn{text-align:center;min-width:8em;font-variant-numeric:tabular-nums;padding:0 5px}
 #current{font:800 14px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
 #setup{text-align:center;background:linear-gradient(155deg,#400022,#13000d 70%);border-color:#ff69af}
 #setup h2{font-size:clamp(18px,5vw,25px);margin:0 0 24px}
@@ -122,8 +124,8 @@ footer{font-size:15px;color:var(--ink)}
 [hidden]{display:none!important}
 @media(max-width:520px){
  .counter,.controls{gap:10px}
- #turn{font-size:14px;padding:12px}
+ #turn{font-size:14px;padding:0 3px}
  #random{padding:0 15px;font-size:12px;gap:6px}
- .controls{flex-wrap:wrap}
+ .controls{flex-direction:column-reverse}
  #setup{padding:22px}
 }

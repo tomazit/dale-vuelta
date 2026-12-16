@@ -5,6 +5,10 @@ const decks=[
 ]
 const panel=$('panel'),game=$('game'),random=$('random')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
+$('prevPlayer').innerHTML=icon('<path d="M20 12H4m7-7-7 7 7 7"/>')
+$('nextPlayer').innerHTML=icon('<path d="M4 12h16m-7-7 7 7-7 7"/>')
+$('prevPlayer').onclick=()=>changeTurn(-1)
+$('nextPlayer').onclick=()=>changeTurn(1)
 $('help').innerHTML=icon('<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 13.5M12 17h.01"/>')
 $('settings').innerHTML=icon('<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>')
 const shuffleIcon=icon('<path d="M3 6h2q3 0 6 6t6 6h4m-3-3 3 3-3 3M3 18h2q2 0 4-3m4-6q2-3 4-3h4m-3-3 3 3-3 3"/>')
@@ -145,7 +149,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',state.sound)

@@ -66,7 +66,17 @@ function preparePiles(){
  }
 }
 function showTurn(){
+ const active=state.players&&state.piles.some(pile=>pile.length)
+ $('prevPlayer').hidden=$('nextPlayer').hidden=!active
  if(!state.players){$('turn').textContent='';return}
- $('turn').textContent=state.piles.some(pile=>pile.length)||state.open
+ $('turn').textContent=active||state.open
   ?'Jugador '+state.turn+' de '+state.players:'Partida terminada'
+}
+
+function changeTurn(direction){
+ if(!state.players||state.open||!state.piles.some(pile=>pile.length))return
+ if(direction<0)state.turn=state.turn===1?state.players:state.turn-1
+ else state.turn=state.turn%state.players+1
+ save()
+ showTurn()
 }
