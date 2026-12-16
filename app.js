@@ -1,7 +1,8 @@
 const $=id=>document.getElementById(id)
-const names=['Verdad','Reto','Yo nunca nunca']
-const colors=['#b99afa','#ff806e','#69dfc1']
-const edges=['#896cc7','#c75849','#37ad93']
+const decks=[
+ {key:'verdad',name:'Verdad',color:'#b99afa',edge:'#896cc7'},
+ {key:'reto',name:'Reto',color:'#ff806e',edge:'#c75849'}
+]
 const panel=$('panel'),game=$('game'),random=$('random')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
 $('help').innerHTML=icon('<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.2Q12 12 12 13.5M12 17h.01"/>')
@@ -42,7 +43,7 @@ function updateDeck(b,i){
 }
 function paint(){
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=names.map((n,i)=>`<button class="deck" style="--tone:${colors[i]};--edge:${edges[i]}">${flames}${artwork(i)}<strong>${n}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
+ $('decks').innerHTML=decks.map(({name,color,edge},i)=>`<button class="deck" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  document.querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)
@@ -62,15 +63,15 @@ function draw(i){
 let revealTimer
 function reveal(animate=false){
  const [i,j]=state.open
- game.style.setProperty('--tone',colors[i])
+ game.style.setProperty('--tone',decks[i].color)
  const {text,category}=cards[i][j]
  const hot=category==='picante'
  const ignite=hot&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
- game.querySelector('small').textContent=names[i]+(hot?' · 🔥 Picante':' · Normal')
+ game.querySelector('small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
  game.querySelector('p').textContent=text
- game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.','Levantá la mano si te pasó'][i]
+ game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
  game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -96,7 +97,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.<br><b>Yo nunca nunca</b> · Quienes lo hicieron levantan la mano.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Pasen el iPad en ronda. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 function restart(){
  state.piles=cards.map(shuffled);state.open=null;save();panel.close();paint()
 }
@@ -107,25 +108,21 @@ function soundIcon(){
 async function init(){
  const res=await fetch('cards.json')
  const data=await res.json()
- cards=['verdad','reto','nunca'].map(key=>
+ cards=decks.map(({key})=>
   ['normal','picante'].flatMap(category=>data[key][category].map(text=>({text,category})))
  )
  const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
- const version=fingerprint(cards)
  let old
  try{old=JSON.parse(localStorage.getItem('dale-vuelta'))}catch{}
- state=old?.version===version?old:{version,piles:cards.map(shuffled),sound:old?.sound??false,open:null}
- // Keep unchanged decks, including games saved before categories existed.
+ // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
- if(old?.version!==version&&old?.piles){
-  cards.forEach((deck,i)=>{
-   if(old.hashes?.[i]===hashes[i]||(old.version===-674018140&&i===2)){
-    state.piles[i]=old.piles[i]
-    if(old.open?.[0]===i)state.open=old.open
-   }
-  })
+ const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
+ state={
+  hashes,
+  piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
+  sound:old?.sound??false,
+  open:old?.open&&cards[old.open[0]]&&unchanged(old.open[0])?old.open:null
  }
- state.hashes=hashes
  save();paint();soundIcon()
  $('sound').onclick=()=>{state.sound=!state.sound;save();soundIcon();tone()}
  $('settings').onclick=()=>{

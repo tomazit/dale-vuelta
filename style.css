@@ -1,5 +1,5 @@
 @font-face{font-family:Jakarta;src:url(plus-jakarta-sans-latin-wght-normal.woff2);font-weight:200 800;font-display:swap}
-:root{--bg:#101016;--ink:#171421;--white:#faf9ff;--accent:#b79aff;--line:#ffffff24;--surface:#21212c;--font:Jakarta,system-ui,sans-serif;--gap:clamp(14px,2.2vw,32px);--radius:24px;--pill:99px;--shadow:0 20px 40px #0005;color-scheme:dark}
+:root{--bg:#101016;--ink:#171421;--white:#faf9ff;--accent:#b79aff;--line:#ffffff24;--surface:#21212c;--font:Jakarta,system-ui,sans-serif;--gap:clamp(14px,3.4vw,48px);--radius:24px;--pill:99px;--shadow:0 20px 40px #0005;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 39% 50%,#29223e77,transparent 65%),var(--bg);color:var(--white);word-spacing:.06em;font:600 16px var(--font);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,nav,.brand,button,.actions,section,main{display:flex;align-items:center;justify-content:center}
@@ -11,17 +11,15 @@ nav button,.close{padding:0;width:46px}
 button svg{width:22px;height:22px}
 button:focus-visible{outline:3px solid white;outline-offset:5px}
 button:disabled{opacity:.5;cursor:default}
-main{flex:1;flex-direction:column;gap:clamp(26px,5.7vh,74px);padding:2vh 0 8vh}
-h1{margin:0;font-size:clamp(36px,4.35vw,72px);letter-spacing:-.04em;font-weight:800;text-align:center;line-height:1.18}
+main{flex:1;flex-direction:column;gap:clamp(24px,4.6vh,64px);padding:1vh 0 5vh}
+h1{margin:0;font-size:clamp(36px,min(6.5vw,7vh),78px);letter-spacing:-.04em;font-weight:800;text-align:center;line-height:1.18}
 span{color:var(--accent)}
-section{gap:var(--gap);width:min(88vw,max(520px,min(119vh, calc(154vh - 260px))),1050px)}
+section{gap:var(--gap);width:min(91vw,900px,max(320px,calc(100vh - 163px)));margin-bottom:28px}
 .deck{position:relative;flex:1;min-width:0;aspect-ratio: .714;display:block;padding:0;border:0;container-type:inline-size;background:linear-gradient(145deg,#ffffff22,transparent 70%),var(--tone);color:var(--ink);border-radius:8% / 5.7%;box-shadow:inset 0 2px #ffffff55,0 3px var(--edge),0 5px var(--ink),0 8px var(--edge),var(--shadow);transition:transform .25s,box-shadow .25s;animation:arrive .45s both}
 .deck:nth-child(2){animation-delay:.06s}
-.deck:nth-child(3){animation-delay:.12s}
 .deck svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;border-radius:inherit}
 .deck strong,.deck small{position:absolute;left:0;width:100%;line-height:1.2}
 .deck strong{top:65%;font-size:12.5cqw;font-weight:800;letter-spacing:-.04em}
-.deck:last-child strong{font-size:10.2cqw;top:66%}
 .deck small{top:79%;font-size:5.1cqw;font-weight:700;opacity:.8}
 .pill{min-height:54px;font-size:17px;padding:0 30px;gap:12px}
 .pill svg{color:var(--accent)}
@@ -44,16 +42,9 @@ footer{font-size:15px}
 .actions button{flex:1;min-height:54px}
 #done{background:var(--tone)}
 @keyframes arrive{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
-@media(max-aspect-ratio: 9/10){
-section{flex-wrap:wrap;width:min(91vw,45vh,730px);row-gap:52px}
-.deck{flex:none;width:calc(50% - var(--gap)/2)}
-main{gap:3.4vh;padding:1vh 0 4vh}
-h1{font-size:6vw}
-}
+@media(orientation:portrait){main{gap:6vh;padding-bottom:10vh}}
 @media(max-width:600px){.brand{font-size:18px;gap:5px}.brand svg{width:30px}nav{gap:5px}nav button{width:40px;min-height:40px}h1{font-size:32px}.deck small{font-size:6.2cqw}main{gap:25px}.pill{min-height:48px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
-
-
 
 .fire{display:none}
 #game.ignite[open]{overflow:hidden;overflow:clip}
