@@ -60,24 +60,21 @@ h1{font-size:6vw}
  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
  background:radial-gradient(ellipse closest-side,#ff4b192b,transparent);
  color:#ffe1ac;font-size:32px;letter-spacing:-.04em;
- animation:flare 1.05s both;pointer-events:none
+ animation:flare 1.5s both;pointer-events:none
 }
-.fire svg{width:min(42vw,23vh,190px);filter:drop-shadow(0 0 22px #ff5d2677)}
+.fire svg{width:min(42vw,28vh,220px);filter:drop-shadow(0 0 22px #ff5d2677)}
 .fire path,.fire g{transform-origin:50% 95%;animation:flicker .21s ease-in-out infinite alternate}
 .fire path:nth-child(2){animation-delay:-.13s}
 .fire path:nth-child(3){animation-delay:-.08s}
 .fire g{animation:embers .65s ease-out infinite}
-#game.ignite[open] article{animation:flip .38s .95s backwards}
-#game.ignite[open] .actions{animation:buttons .25s 1.05s backwards}
+#game.ignite article,#game.ignite .actions{visibility:hidden;animation:none;pointer-events:none}
+#game[open]:not(.ignite) .actions{animation:arrive .25s both}
 @keyframes flare{
  0%{opacity:0;transform:translateY(30px) scale(.45)}
  30%{opacity:1;transform:scale(1.08)}
- 70%{opacity:1;transform:scale(1)}
+ 86%{opacity:1;transform:scale(1)}
  100%{opacity:0;transform:translateY(-24px) scale(1.25);visibility:hidden}
 }
 @keyframes flicker{to{transform:scale(.95,1.08) skewX(3deg)}}
 @keyframes embers{from{transform:translateY(30px);opacity:0}40%{opacity:1}to{transform:translateY(-24px);opacity:0}}
 @keyframes flip{from{opacity:0;visibility:hidden;transform:perspective(1100px) rotateY(88deg) scale(.85)}1%{visibility:visible}}
-@media(prefers-reduced-motion:reduce){#game.ignite[open] .fire{display:none}}
-
-@keyframes buttons{from{opacity:0;visibility:hidden}1%{visibility:visible}}

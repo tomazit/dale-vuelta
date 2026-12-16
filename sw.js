@@ -1,7 +1,11 @@
 const prefix='dale-vuelta-'+self.registration.scope+'-'
-const cacheName=prefix+'2'
+const cacheName=prefix+'3'
 const files=['./','index.html','style.css','app.js','art.js','cards.json','manifest.webmanifest','192.png','512.png','plus-jakarta-sans-latin-wght-normal.woff2']
-self.addEventListener('install',event=>event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(files.map(url=>new Request(url,{cache:"reload"}))))))
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(cacheName)
+ await cache.addAll(files.map(url=>new Request(url,{cache:"reload"})))
+ await self.skipWaiting()
+})()))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key)
  await clients.claim()

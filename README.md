@@ -1,6 +1,6 @@
 # Dale Vuelta
 
-Juego local para compartir un dispositivo. Cada partida mezcla tres mazos independientes. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo o Pasar. Al azar elige entre los mazos que aún tienen cartas. Ajustes permite empezar otra partida.
+Juego local para compartir un dispositivo. Cada partida mezcla tres mazos independientes. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí otro mazo o tocá Al azar. Al azar elige entre los mazos que aún tienen cartas. Ajustes permite empezar otra partida.
 
 ## Publicar en GitHub Pages
 
