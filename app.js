@@ -63,12 +63,14 @@ function paint(){
  else showSetup()
  }
 }
-function draw(i,randomDraw=false){
+function draw(i,randomDraw=false,swap=false){
  if(!state.players||state.open||!state.piles[i].length)return
  const j=state.piles[i].pop()
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save();tone()
- if(randomDraw&&!matchMedia('(prefers-reduced-motion: reduce)').matches)shufflePreview()
+ const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(swap&&motion)swapPreview()
+ else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
 // Cycle through the four backs, always landing on the already saved card.
@@ -76,6 +78,20 @@ const preview=$('shuffle')
 preview.innerHTML=decks.flatMap(({key,name,color,edge},i)=>[false,true].map(hot=>
  `<div class="deck ${key}${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${hot?superLogo(i):name}</strong><small>${hot?'':'Normal'}</small></div>`
 )).join('')
+let swapTimer
+function swapPreview(){
+ const [i,j]=state.open
+ const hot=cards[i][j].category==='picante'
+ game.classList.remove('ignite')
+ game.classList.add('shuffling','swapping')
+ game.setAttribute('aria-label','Cambiando a '+decks[i].name)
+ for(const variant of [0,1]){
+  const back=preview.children[2*i+variant]
+  back.classList.add(variant===Number(hot)?'chosen':'discarded')
+ }
+ game.showModal()
+ swapTimer=setTimeout(endPreview,1450)
+}
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
@@ -106,7 +122,9 @@ function shufflePreview(){
 }
 function endPreview(){
  cancelAnimationFrame(previewFrame)
- game.classList.remove('shuffling')
+ clearTimeout(swapTimer)
+ game.classList.remove('shuffling','swapping')
+ for(const back of preview.children)back.classList.remove('chosen','discarded')
  game.removeAttribute('aria-label')
  preview.querySelector('.current')?.classList.remove('current')
  reveal()
@@ -158,7 +176,7 @@ $('swap').onclick=()=>{
  updateDeck($('decks').querySelectorAll('.deck')[i],i)
  state.open=null
  game.close()
- draw(1-i)
+ draw(1-i,false,true)
 }
 $('done').onclick=finish
 function modal(title,body){

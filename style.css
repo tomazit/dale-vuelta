@@ -145,3 +145,17 @@ footer{font-size:15px;color:var(--ink)}
 .deck.hot strong{transform:none;top:63%;padding:0 4%}
 article small:has(.super-logo){width:95%}
 .fire b{width:88%}
+
+#game.swapping{width:min(96vw,840px)}
+.swapping #shuffle{display:flex;justify-content:center;align-items:center;gap:min(4vw,32px)}
+#shuffle .chosen,#shuffle .discarded{
+ display:block;flex:none;width:min(40vw,34vh,320px);
+ --center:calc(50% + min(2vw,16px));
+ animation:pairIn .28s ease-out both
+}
+#shuffle .chosen.hot{--center:calc(-50% - min(2vw,16px))}
+#shuffle .chosen{animation:pairIn .28s ease-out both,centerCard .46s .68s cubic-bezier(.2,.8,.24,1) forwards}
+#shuffle .discarded{animation:pairIn .28s ease-out both,fadeCard .32s .53s ease-in forwards}
+@keyframes pairIn{from{opacity:0;transform:translateY(18px) scale(.86)}to{opacity:1;transform:none}}
+@keyframes centerCard{from{transform:none}to{transform:translateX(var(--center)) scale(1.22)}}
+@keyframes fadeCard{from{opacity:1;transform:none}to{opacity:0;transform:translateY(30px) scale(.68)}}
