@@ -132,7 +132,8 @@ function reveal(animate=false){
  $('swap').textContent='Cambiar a '+decks[1-i].name
  game.querySelector('article small').innerHTML=hot?superLogo(i):decks[i].name+' · Normal'
  game.querySelector('.fire b').innerHTML=hot?superLogo(i):''
- game.querySelector('p').textContent=state.open[2]
+ game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
+ $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
  game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
  if(!game.open)game.showModal()
  if(ignite){
@@ -196,7 +197,7 @@ async function init(){
  if(state.players)preparePiles()
  save();paint()
  $('settings').onclick=()=>{
- const total=cards.flat().filter(card=>playerSlots(card.text).length<state.players).length
+ const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
  modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button>')
  $('shots').onclick=showShots
  $('reset').onclick=()=>showSetup()
@@ -207,3 +208,31 @@ async function init(){
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
 
+
+const privatePanel=$('giveDevice')
+$('secret').onclick=()=>{
+ if(!state.open||state.open[4])return
+ $('privateHint').textContent='Pasale el dispositivo a otra persona. El jugador '+state.turn+' no debe mirar. El número se muestra una sola vez.'
+ $('revealNumber').hidden=false
+ $('conceal').textContent='Cancelar'
+ privatePanel.showModal()
+}
+$('revealNumber').onclick=()=>{
+ if(!state.open||state.open[4])return
+ const number=resolvePlayers('{jugador}',state.players,state.turn)
+ state.open[4]=true
+ save()
+ $('secret').hidden=true
+ $('revealNumber').hidden=true
+ $('privateHint').textContent='Ocultá el número antes de devolver el dispositivo.'
+ $('result').textContent='Jugador '+number
+ $('conceal').textContent='Ocultar número'
+ $('conceal').focus()
+}
+function hideNumber(){
+ $('result').textContent=''
+ privatePanel.close()
+}
+$('conceal').onclick=hideNumber
+privatePanel.oncancel=e=>{e.preventDefault();hideNumber()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&privatePanel.open)hideNumber()})

@@ -1,10 +1,18 @@
 // Each distinct placeholder gets a different player for the whole card.
 const playerSlots=text=>[...new Set(text.match(/\{jugador(?:[1-9]\d*)?\}/g)||[])]
+function eligible(text,count){
+ return playerSlots(text).length<count && (count>=3||!/{dosIzquierda}|{secreto}/.test(text))
+}
 function resolvePlayers(text,count,turn){
  const offset=steps=>(turn-1+steps+count)%count+1
  text=text.replaceAll('{derecha}',offset(1))
           .replaceAll('{izquierda}',offset(-1))
           .replaceAll('{enfrente}',offset(Math.floor(count/2)))
+          .replaceAll('{dosIzquierda}',offset(-2))
+ if(text.includes('{pasos}')){
+  const n=1+Math.floor(Math.random()*(count-1))
+  text=text.replaceAll('{pasos}',n===1?'un lugar':n+' lugares')
+ }
  const picked=new Map()
  const used=[turn]
  for(const slot of playerSlots(text)){
@@ -62,11 +70,11 @@ function showSetup(resume=false){
  setup.showModal()
 }
 function preparePiles(){
- state.piles=state.piles.map((pile,i)=>pile.filter(j=>playerSlots(cards[i][j].text).length<state.players))
+ state.piles=state.piles.map((pile,i)=>pile.filter(j=>eligible(cards[i][j].text,state.players)))
  if(state.open&&!state.open[2]){
   const [i,j]=state.open
   const text=cards[i][j].text
-  if(playerSlots(text).length>=state.players)state.open=null
+  if(!eligible(text,state.players))state.open=null
   else state.open[2]=resolvePlayers(text,state.players,state.turn)
  }
 }

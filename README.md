@@ -1,6 +1,6 @@
 # SUPERNARE³
 
-Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 63 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los cuatro dorsos antes de revelarla. Ajustes permite empezar otra partida.
+Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 66 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los cuatro dorsos antes de revelarla. Ajustes permite empezar otra partida.
 
 ## Publicar en GitHub Pages
 
@@ -28,3 +28,5 @@ Al crear la partida ingresá la cantidad de participantes (mínimo 2) y numéren
 En cards.json, usá «el jugador {jugador}» para elegir al azar a alguien diferente de quien tiene el turno. Para elegir dos, escribí «el jugador {jugador1} y el jugador {jugador2}». Si repetís el mismo marcador en una carta conserva su número. Las cartas que requieren más participantes de los disponibles se excluyen de esa partida.
 
 Solo Al azar ofrece un cambio por turno al mazo opuesto si quedan cartas. Ambas cartas se consumen. Listo avanza el turno.
+
+Agregá {secreto} al texto para habilitar el sorteo privado de un solo uso. El resultado no se guarda. Tanto {secreto} como {dosIzquierda} requieren al menos tres participantes. {pasos} sortea una distancia entre 1 y la cantidad de jugadores menos uno.

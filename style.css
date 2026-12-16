@@ -159,3 +159,10 @@ article small:has(.super-logo){width:95%}
 @keyframes pairIn{from{opacity:0;transform:translateY(18px) scale(.86)}to{opacity:1;transform:none}}
 @keyframes centerCard{from{transform:none}to{transform:translateX(var(--center)) scale(1.22)}}
 @keyframes fadeCard{from{opacity:1;transform:none}to{opacity:0;transform:translateY(30px) scale(.68)}}
+
+#secret{margin-bottom:16px;color:white;background:var(--ink)}
+article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18px 0}
+#giveDevice{text-align:center}
+#giveDevice p{line-height:1.5}
+#giveDevice button{width:100%;margin-top:12px}
+#result:not(:empty){display:block;font:800 30px var(--display);color:var(--accent);margin:24px 0}
