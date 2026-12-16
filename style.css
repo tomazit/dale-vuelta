@@ -56,6 +56,7 @@ h1{font-size:6vw}
 
 
 .fire{display:none}
+#game.ignite[open]{overflow:hidden;overflow:clip}
 #game.ignite[open] .fire{
  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
  background:radial-gradient(ellipse closest-side,#ff4b192b,transparent);
