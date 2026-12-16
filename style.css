@@ -216,3 +216,4 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 #catalog ol{padding-left:36px}
 #catalog li{margin:16px 10px;line-height:1.5;font-weight:500}
 #catalog li::marker{color:var(--accent)}
+footer:empty{display:none}

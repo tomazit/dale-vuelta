@@ -143,7 +143,7 @@ function reveal(animate=false){
  game.querySelector('.fire b').innerHTML=group?teamIcon+groupTitle:hot?superLogo(i):''
  game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
  $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
- game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
+ game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':''][i]
  if(!game.open)game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
