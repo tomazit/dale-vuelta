@@ -206,3 +206,13 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 
 .controls{position:relative;margin-bottom:24px}
 #rule{position:absolute;top:calc(100% + 6px);font-size:13px;color:#ffdbec;text-shadow:0 1px 5px black;white-space:nowrap}
+
+#access input,#access button{width:100%;margin-top:12px}
+#key{font:18px var(--font);padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:white}
+#error{color:#ff9aca;margin-top:8px}
+#panel:has(#catalog){width:min(94vw,690px)}
+#catalog{max-height:55dvh;overflow-y:auto;overscroll-behavior:contain;clear:both}
+#catalog summary{cursor:pointer;padding:16px 8px;color:#ffbada;border-bottom:1px solid var(--line);background:var(--surface);position:sticky;top:0}
+#catalog ol{padding-left:36px}
+#catalog li{margin:16px 10px;line-height:1.5;font-weight:500}
+#catalog li::marker{color:var(--accent)}

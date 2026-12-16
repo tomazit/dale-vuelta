@@ -218,8 +218,9 @@ async function init(){
  save();paint()
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button>')
+ modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
  $('positions').onclick=()=>{panel.close();editSeats()}
+ $('debug').onclick=debugLogin
  $('shots').onclick=showShots
  $('reset').onclick=()=>showSetup()
  }
