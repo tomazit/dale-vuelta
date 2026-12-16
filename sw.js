@@ -1,5 +1,5 @@
 const prefix='dale-vuelta-'+self.registration.scope+'-'
-const cacheName=prefix+'14'
+const cacheName=prefix+'15'
 const files=['./','index.html','style.css','app.js','players.js','art.js','cards.json','manifest.webmanifest','orbitron.ttf','supernare.webp','club.webp','portrait.webp','192.png','512.png','plus-jakarta-sans-latin-wght-normal.woff2']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(cacheName)

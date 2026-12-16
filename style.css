@@ -129,3 +129,5 @@ footer{font-size:15px;color:var(--ink)}
  .controls{flex-direction:column-reverse}
  #setup{padding:22px}
 }
+
+#swap{background:#260016;color:#ffdeef;border-color:var(--accent);padding:0 10px;flex:1.5}

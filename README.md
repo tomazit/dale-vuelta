@@ -26,3 +26,5 @@ El logo y los fondos se renderizaron a partir de la escena del contador SUPERNAR
 Al crear la partida ingresá la cantidad de participantes (mínimo 2) y numérense en ronda. Listo avanza al siguiente jugador. Se guardan la cantidad, el turno y la consigna resuelta.
 
 En cards.json, usá «el jugador {jugador}» para elegir al azar a alguien diferente de quien tiene el turno. Para elegir dos, escribí «el jugador {jugador1} y el jugador {jugador2}». Si repetís el mismo marcador en una carta conserva su número. Las cartas que requieren más participantes de los disponibles se excluyen de esa partida.
+
+Solo Al azar ofrece un cambio por turno al mazo opuesto si quedan cartas. Ambas cartas se consumen. Listo avanza el turno.

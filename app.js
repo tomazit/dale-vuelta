@@ -63,7 +63,7 @@ function paint(){
 function draw(i,randomDraw=false){
  if(!state.players||state.open||!state.piles[i].length)return
  const j=state.piles[i].pop()
- state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn)]
+ state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save();tone()
  if(randomDraw&&!matchMedia('(prefers-reduced-motion: reduce)').matches)shufflePreview()
  else reveal(true)
@@ -119,6 +119,8 @@ function reveal(animate=false){
  const ignite=hot&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
+ $('swap').hidden=!canSwap()
+ $('swap').textContent='Cambiar a '+decks[1-i].name
  game.querySelector('article small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
  game.querySelector('p').textContent=state.open[2]
  game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
@@ -143,13 +145,24 @@ function finish(){
  updateDeck($('decks').querySelectorAll('.deck')[i],i)
  if(!state.piles.some(a=>a.length))paint()
 }
+function canSwap(){
+ return Boolean(state.open?.[3] && state.piles[1-state.open[0]].length)
+}
+$('swap').onclick=()=>{
+ if(!canSwap()||game.classList.contains('shuffling')||$('done').disabled)return
+ const i=state.open[0]
+ updateDeck($('decks').querySelectorAll('.deck')[i],i)
+ state.open=null
+ game.close()
+ draw(1-i)
+}
 $('done').onclick=finish
 function modal(title,body){
  panel.innerHTML='<button class="close" aria-label="Cerrar">✕</button><h2>'+title+'</h2>'+body
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Las cartas normales y picantes se mezclan juntas. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Solo «Al azar» permite cambiar una vez al otro mazo si quedan cartas. La primera se descarta y seguís en el mismo turno. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',state.sound)
