@@ -44,21 +44,64 @@ function updateDeck(b,i){
 function paint(){
  const left=state.piles.map(a=>a.length)
  $('decks').innerHTML=decks.map(({name,color,edge},i)=>`<button class="deck" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
- document.querySelectorAll('.deck').forEach((b,i)=>{
+ $('decks').querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)
  })
  random.innerHTML=shuffleIcon+(left.some(Boolean)?'Al azar':'Nueva partida')
  random.onclick=()=>{
  const active=state.piles.flatMap((a,i)=>a.length?[i]:[])
- if(active.length) draw(active[Math.floor(Math.random()*active.length)])
+ if(active.length) draw(active[Math.floor(Math.random()*active.length)],true)
  else restart()
  }
 }
-function draw(i){
+function draw(i,randomDraw=false){
  if(state.open||!state.piles[i].length)return
  state.open=[i,state.piles[i].pop()]
- save();tone();reveal(true)
+ save();tone()
+ if(randomDraw&&!matchMedia('(prefers-reduced-motion: reduce)').matches)shufflePreview()
+ else reveal(true)
+}
+// Cycle through the four backs, always landing on the already saved card.
+const preview=$('shuffle')
+preview.innerHTML=decks.flatMap(({name,color,edge},i)=>[false,true].map(hot=>
+ `<div class="deck${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small>${hot?'Picante':'Normal'}</small></div>`
+)).join('')
+let previewFrame
+function shufflePreview(){
+ const [i,j]=state.open
+ const count=preview.children.length
+ const target=i*2+Number(cards[i][j].category==='picante')
+ const steps=count*2+target+1
+ const duration=1850
+ const start=performance.now()
+ let previous=-1
+ game.classList.remove('ignite')
+ game.classList.add('shuffling')
+ game.setAttribute('aria-label','Mezclando cartas')
+ game.showModal()
+ function tick(now){
+  const progress=Math.max(0,(now-start)/duration)
+  if(progress>=1){endPreview();return}
+  // A quadratic timing curve gives the last few backs more time on screen.
+  const step=Math.min(previous+1,Math.floor(steps*(Math.sqrt(1+24*progress)-1)/4))
+  if(step!==previous){
+   const next=preview.children[step%count]
+   preview.querySelector('.current')?.classList.remove('current')
+   next.classList.add('current')
+   previous=step
+  }
+  previewFrame=requestAnimationFrame(tick)
+ }
+ tick(start)
+}
+function endPreview(){
+ cancelAnimationFrame(previewFrame)
+ game.classList.remove('shuffling')
+ game.removeAttribute('aria-label')
+ preview.querySelector('.current')?.classList.remove('current')
+ reveal()
+ $('done').focus({preventScroll:true})
 }
 let revealTimer
 function reveal(animate=false){
@@ -69,10 +112,10 @@ function reveal(animate=false){
  const ignite=hot&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
- game.querySelector('small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
+ game.querySelector('article small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
  game.querySelector('p').textContent=text
  game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
- game.showModal()
+ if(!game.open)game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   revealTimer=setTimeout(()=>{
@@ -82,13 +125,13 @@ function reveal(animate=false){
   },reduced?900:1500)
  }
 }
-game.oncancel=e=>{e.preventDefault();finish()}
+game.oncancel=e=>{e.preventDefault();game.classList.contains('shuffling')?endPreview():finish()}
 function finish(){
  if(!state.open)return
  clearTimeout(revealTimer)
  const i=state.open[0]
  state.open=null;save();game.close()
- updateDeck(document.querySelectorAll('.deck')[i],i)
+ updateDeck($('decks').querySelectorAll('.deck')[i],i)
  if(!state.piles.some(a=>a.length))paint()
 }
 $('done').onclick=finish
