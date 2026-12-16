@@ -37,4 +37,4 @@ Cada partida dura cinco rondas, con 2 a 23 jugadores. Se garantiza al menos un S
 
 El número de Nico se elige al empezar y se puede corregir en Ajustes. La ronda 5 solo permite SUPERRETOS individuales y grupales.
 
-Modo Gaia está activo por defecto. Al apagarlo se excluyen todas las categorías SUPER y las preguntas de soloGaia. Para más de 15 jugadores se añaden los retos normales de reserva necesarios. La última ronda usa solo retos normales.
+Modo Gaia está activo por defecto. Al apagarlo se excluyen todas las categorías SUPER y las preguntas de soloGaia. Al agotarse las opciones permitidas, se mezclan otra vez las cartas del juego habilitadas para esa ronda. La última ronda usa solo retos normales.

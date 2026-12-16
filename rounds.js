@@ -1,7 +1,21 @@
 const ROUNDS=5, UNLOCK=3
 function finished(){return state.round>ROUNDS}
-function remainingTurns(){
- return (ROUNDS-state.round+1)*state.players-state.played.length
+// Only refill once no legal draw remains. Keep cards locked for later rounds intact.
+function refillIfNeeded(){
+ if(!state.players||finished()||state.open||decks.some((_,i)=>available(i).length))return
+ const forced=requiredKind()
+ cards.forEach((deck,i)=>{
+  const pile=state.piles[i]
+  const pool=shuffled(deck).filter(j=>{
+   const card=deck[j]
+   if(pile.includes(j)||!eligible(card.text,state.players))return false
+   if(forced)return i===1&&card.category===forced
+   if(state.round===ROUNDS)return i===1&&(!state.gaia||card.category!=='normal')
+   return !i||card.category==='normal'
+  })
+  if(pool.length>1&&state.lastCard?.[0]===i&&state.lastCard[1]===pool.at(-1))pool.unshift(pool.pop())
+  pile.push(...pool)
+ })
 }
 function requiredKind(){
  if(!state.gaia||!state.players||finished())return null
@@ -25,7 +39,7 @@ function available(i){
  if(finished())return []
  const pile=state.piles[i],forced=requiredKind()
  if(!i)return forced||state.round===ROUNDS?[]:pile
- if(!state.gaia)return state.round===ROUNDS||pile.length>state.players?pile:[]
+ if(!state.gaia)return pile
  const reserve=ROUNDS-(state.round||1)
  const groups=specialCount('grupal'),individuals=specialCount('picante')
  const spare=specialBudget()>0

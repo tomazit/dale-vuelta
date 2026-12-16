@@ -58,6 +58,8 @@ function draw(i,randomDraw=false,swap=false){
  if(!state.players||state.open||!available(i).length)return
  const j=available(i).at(-1)
  state.piles[i].splice(state.piles[i].indexOf(j),1)
+ state.drawn++
+ state.lastCard=[i,j]
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -164,11 +166,12 @@ function finish(){
  if(i===1&&cards[i][j].category==='picante')state.superDone=true
  state.open=null
  completeTurn()
+ refillIfNeeded()
  save();game.close();showTurn()
  refreshDecks()
 }
 function canSwap(){
- if(!state.open?.[3]||requiredKind()||state.piles.flat().length<remainingTurns())return false
+ if(!state.open?.[3]||requiredKind())return false
  const [i,j]=state.open
  if(i===1&&cards[i][j].category!=='normal'&&specialBudget()<0)return false
  if(i===1&&cards[i][j].category==='grupal'&&specialCount('grupal')<=ROUNDS-state.round)return false
@@ -193,22 +196,19 @@ function modal(title,body){
 
 let data
 const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
-function configureCards(gaia,count){
+function configureCards(gaia){
  cards=decks.map(({key},i)=>
   (gaia?variants[i]:['normal']).flatMap(category=>data[key][category]
    .filter(text=>gaia||!data.soloGaia.includes(text)).map(text=>({text,category})))
  )
- if(!gaia){
-  const extra=Math.max(0,count*ROUNDS-cards.flat().length)
-  cards[1].push(...data.reserva.slice(0,extra).map(text=>({text,category:'normal'})))
- }
+
 }
 async function init(){
  const res=await fetch('cards.json')
  data=await res.json()
  let old
  try{old=JSON.parse(localStorage.getItem('dale-vuelta'))}catch{}
- configureCards(old?.gaia??true,old?.players)
+ configureCards(old?.gaia??true)
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
  // Insert the new group cards without replaying previously consumed challenges.
@@ -223,9 +223,16 @@ async function init(){
   old.hashes[1]=hashes[1]
   if(old.open?.[0]===1&&old.open[1]===28)old.open[2]=cards[1][28].text
  }
+ if(old?.gaia===false&&old.piles?.[1]&&old.hashes[1]!==hashes[1]){
+  old.piles[1]=old.piles[1].filter(j=>j<cards[1].length)
+  if(old.open?.[0]===1&&old.open[1]>=cards[1].length)old.open=null
+  old.hashes[1]=hashes[1]
+ }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
+  drawn:old?.drawn??0,
+  lastCard:old?.lastCard,
   gaia:old?.gaia??true,
   players:old?.players,
   nico:old?.nico,
@@ -234,11 +241,13 @@ async function init(){
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
   open:old?.open&&cards[old.open[0]]&&unchanged(old.open[0])?old.open:null
  }
- if(state.players){initSeats(old);preparePiles()}
+ if(state.players){initSeats(old);preparePiles()
+ if(old?.drawn==null)state.drawn=cards.flat().filter(c=>eligible(c.text,state.players)).length-state.piles.flat().length
+ refillIfNeeded()}
  save();paint()
  $('settings').onclick=()=>{
- const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
+
+ modal('Ajustes','<p>Jugadas · '+state.drawn+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
  $('changeNico').hidden=!state.gaia
  $('changeNico').onclick=editNico
  $('positions').onclick=()=>{panel.close();editSeats()}

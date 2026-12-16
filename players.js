@@ -81,9 +81,11 @@ function showSetup(resume=false){
   if(!valid())return
   state.players=input.valueAsNumber
   state.gaia=gaia.checked
-  configureCards(state.gaia,state.players)
+  configureCards(state.gaia)
   state.hashes=cards.map(fingerprint)
   state.nico=state.gaia?Number($('nico').value):null
+  state.drawn=0
+  state.lastCard=null
   state.turn=1
   initSeats()
   if(!resume||!state.gaia){
