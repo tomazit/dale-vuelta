@@ -70,7 +70,7 @@ function reveal(animate=false){
  $('done').disabled=ignite
  game.querySelector('small').textContent=names[i]+(hot?' · 🔥 Picante':' · Normal')
  game.querySelector('p').textContent=text
- game.querySelector('footer').textContent=['Podés elegir no responder','El reto es opcional','Levantá la mano si te pasó'][i]
+ game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.','Levantá la mano si te pasó'][i]
  game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -119,7 +119,7 @@ async function init(){
  const hashes=cards.map(fingerprint)
  if(old?.version!==version&&old?.piles){
   cards.forEach((deck,i)=>{
-   if(old.hashes?.[i]===hashes[i]||(old.version===-674018140&&i>0)){
+   if(old.hashes?.[i]===hashes[i]||(old.version===-674018140&&i===2)){
     state.piles[i]=old.piles[i]
     if(old.open?.[0]===i)state.open=old.open
    }

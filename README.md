@@ -21,4 +21,4 @@ Para probar en una computadora, ejecutá python -m http.server 8000 --bind 127.0
 
 ## Inspiración para las consignas
 
-[Teen Vogue, Verdad o reto](https://www.teenvogue.com/story/middle-school-truth-or-dare-questions), [Party.net](https://party.net/truth-or-dare/teens/) y [Teen Vogue, Yo nunca nunca](https://www.teenvogue.com/story/145-never-have-i-ever-questions-spicy). Estas fuentes inspiraron los retos y las cartas de Yo nunca nunca. Las verdades fueron aportadas por el organizador.
+[Teen Vogue, Verdad o reto](https://www.teenvogue.com/story/middle-school-truth-or-dare-questions), [Party.net](https://party.net/truth-or-dare/teens/) y [Teen Vogue, Yo nunca nunca](https://www.teenvogue.com/story/145-never-have-i-ever-questions-spicy). Estas fuentes inspiraron las cartas de Yo nunca nunca. Las verdades y los retos fueron aportados por el organizador.
