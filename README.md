@@ -32,3 +32,5 @@ Solo Al azar ofrece un cambio por turno al mazo opuesto si quedan cartas. Ambas 
 Agregá {secreto} al texto para habilitar el sorteo privado de un solo uso. El resultado no se guarda. Tanto {secreto} como {dosIzquierda} requieren al menos tres participantes. {pasos} sortea una distancia entre 1 y la cantidad de jugadores menos uno.
 
 Tocá el indicador de turno para editar los asientos. Las flechas recorren el orden físico. Listo suma una jugada por participante y salta a quienes ya jugaron. Al completar la ronda se deshacen los cambios temporales.
+
+Cada partida dura cinco rondas, con 2 a 25 jugadores. Los SUPERRETOS individuales y grupales se habilitan en la tercera. Si falta completar un SUPERRETO individual, se reserva el último turno. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.

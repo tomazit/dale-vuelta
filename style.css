@@ -203,3 +203,6 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 #temporary{width:20px;height:20px;vertical-align:middle;accent-color:var(--accent)}
 #seating button:not(.close){width:100%;margin-top:8px}
 #applySeat:disabled{opacity:.5}
+
+.controls{position:relative;margin-bottom:24px}
+#rule{position:absolute;top:calc(100% + 6px);font-size:13px;color:#ffdbec;text-shadow:0 1px 5px black;white-space:nowrap}

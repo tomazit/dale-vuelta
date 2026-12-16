@@ -30,13 +30,13 @@ function resolvePlayers(text,count,turn){
 
 function showSetup(resume=false){
  const setup=$('setup'),input=$('count')
- const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=10000&&input.valueAsNumber>=2
+ const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=25&&input.valueAsNumber>=2
  function refresh(){
   const n=input.valueAsNumber
   $('less').disabled=!valid()||n===2
-  $('more').disabled=!valid()||n===Number.MAX_SAFE_INTEGER
+  $('more').disabled=!valid()||n===25
   $('start').disabled=!valid()
-  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. Empieza el jugador 1.':'Ingresá un número entero entre 2 y 10000.'
+  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. Son 5 rondas. Desde la tercera, al menos un SUPERRETO por ronda.':'Ingresá un número entero entre 2 y 25.'
  }
  panel.close()
  input.value=state.players||15
@@ -80,7 +80,7 @@ function preparePiles(){
  }
 }
 function showTurn(){
- const active=state.players&&state.piles.some(pile=>pile.length)
+ const active=state.players&&!finished()&&state.piles.some(pile=>pile.length)
  $('prevPlayer').hidden=$('nextPlayer').hidden=!active
  if(!state.players){$('turn').textContent='';return}
  renderProgress()
@@ -89,8 +89,8 @@ function showTurn(){
 }
 
 function changeTurn(direction){
- if(!state.players||state.open||!state.piles.some(pile=>pile.length))return
- state.turn=neighbor(state.turn,direction)
+ if(!state.players||finished()||state.open||!state.piles.some(pile=>pile.length))return
+ do{state.turn=neighbor(state.turn,direction)}while(state.played.includes(state.turn))
  save()
  showTurn()
 }

@@ -2,6 +2,7 @@ function initSeats(old){
  state.order=old?.order??Array.from({length:state.players},(_,i)=>i+1)
  state.played=old?.played??[]
  state.round=old?.round??1
+ state.superDone=old?.superDone??false
  state.permanent=old?.permanent??null
 }
 function neighbor(id,step){
@@ -20,6 +21,7 @@ function completeTurn(){
   state.permanent=null
   state.played=[]
   state.round++
+  state.superDone=false
   state.turn=state.order[0]
   return
  }
@@ -30,8 +32,10 @@ function renderProgress(){
  clearTimeout(roundTimer)
  const filled=state.played.length
  const label=$('roundInfo'),bar=$('track').firstElementChild
+ if(finished()){$('seatButton').disabled=true;bar.style.width='100%';label.textContent='Ronda 5/5 · Completa';return}
+ $('seatButton').disabled=false
  function show(round,value){
-  label.textContent='Ronda '+round+' · '+value+'/'+state.players+' · Sigue '+(state.played.length===state.players-1&&!state.played.includes(state.turn)?(state.permanent||state.order)[0]:nextPending())
+  label.textContent='Ronda '+round+'/5 · '+value+'/'+state.players+' · Sigue '+(state.played.length===state.players-1&&!state.played.includes(state.turn)?(state.permanent||state.order)[0]:nextPending())
   bar.style.width=(100*value/state.players)+'%'
  }
  if(!filled&&state.round>1&&label.dataset.round===String(state.round-1)){

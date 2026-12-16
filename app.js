@@ -31,37 +31,37 @@ function superLogo(i){
 const variants=[['normal','picante'],['normal','picante','grupal']]
 const groupTitle=superLogo(1)+'<span class="group-label">GRUPAL</span>'
 function updateDeck(b,i){
- const pile=state.piles[i], n=pile.length
+ const pile=available(i), n=pile.length
  const category=cards[i][pile[n-1]]?.category
  const spicy=category==='picante'
  b.classList.toggle('group',category==='grupal')
  b.classList.toggle('hot',spicy)
  b.querySelector('strong').innerHTML=category==='grupal'?groupTitle:spicy?superLogo(i):decks[i].name
  b.disabled=!n
- b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
+ b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):finished()?'Fin':requiredSuper()?'Turno especial':state.piles[i].length?'Reservado':'Agotado'
 }
 function paint(){
  showTurn()
- const left=state.piles.map(a=>a.length)
+
  $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}${i?teamIcon:""}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  $('decks').querySelectorAll('.deck').forEach((b,i)=>{
-  updateDeck(b,i)
   b.onclick=()=>draw(i)
  })
- random.innerHTML=shuffleIcon+(left.some(Boolean)?'Al azar':'Nueva partida')
+ refreshDecks()
  random.onclick=()=>{
- const active=state.piles.flatMap((a,i)=>a.length?[i]:[])
+ const active=state.piles.flatMap((a,i)=>available(i).length?[i]:[])
  if(active.length) draw(active[Math.floor(Math.random()*active.length)],true)
  else showSetup()
  }
 }
 function draw(i,randomDraw=false,swap=false){
- if(!state.players||state.open||!state.piles[i].length)return
- const j=state.piles[i].pop()
+ if(!state.players||state.open||!available(i).length)return
+ const j=available(i).at(-1)
+ state.piles[i].splice(state.piles[i].indexOf(j),1)
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion)swapPreview()
+ if(swap&&motion&&(i===0||state.round>=UNLOCK))swapPreview()
  else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
@@ -88,8 +88,9 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const count=preview.children.length
- const target=[...preview.children].findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
+ const backs=[...preview.children].filter(b=>state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind==="normal")
+ const count=backs.length
+ const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
  const duration=1850
  const start=performance.now()
@@ -104,7 +105,7 @@ function shufflePreview(){
   // A quadratic timing curve gives the last few backs more time on screen.
   const step=Math.min(previous+1,Math.floor(steps*(Math.sqrt(1+24*progress)-1)/4))
   if(step!==previous){
-   const next=preview.children[step%count]
+   const next=backs[step%count]
    preview.querySelector('.current')?.classList.remove('current')
    next.classList.add('current')
    previous=step
@@ -157,15 +158,19 @@ game.oncancel=e=>{e.preventDefault();game.classList.contains('shuffling')?endPre
 function finish(){
  if(!state.open)return
  clearTimeout(revealTimer)
- const i=state.open[0]
+ const [i,j]=state.open
+ if(i===1&&cards[i][j].category==='picante')state.superDone=true
  state.open=null
  completeTurn()
  save();game.close();showTurn()
- updateDeck($('decks').querySelectorAll('.deck')[i],i)
- if(!state.piles.some(a=>a.length))paint()
+ refreshDecks()
 }
 function canSwap(){
- return Boolean(state.open?.[3] && state.piles[1-state.open[0]].length)
+ if(!state.open?.[3]||requiredSuper()||state.piles.flat().length<remainingTurns())return false
+ const [i,j]=state.open
+ if(i===1&&cards[i][j].category==='picante'&&!state.superDone&&
+    state.piles[1].filter(k=>cards[1][k].category==='picante').length<=ROUNDS-state.round)return false
+ return available(1-i).length>0
 }
 $('swap').onclick=()=>{
  if(!canSwap()||game.classList.contains('shuffling')||$('done').disabled)return

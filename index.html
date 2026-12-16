@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="192.png">
 <link rel="icon" href="192.png">
 <link rel="stylesheet" href="style.css">
-<script defer src="art.js"></script><script defer src="players.js"></script><script defer src="seats.js"></script><script defer src="app.js"></script>
+<script defer src="art.js"></script><script defer src="players.js"></script><script defer src="seats.js"></script><script defer src="rounds.js"></script><script defer src="app.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -28,7 +28,7 @@
 <button id="prevPlayer" aria-label="Jugador anterior"></button>
 <button id="seatButton" aria-label="Ver y editar posiciones"><span id="turn" aria-live="polite"></span><span id="track"><i></i></span><span id="roundInfo"></span></button>
 <button id="nextPlayer" aria-label="Jugador siguiente"></button>
-</div><button class="pill" id="random">Al azar</button></div>
+</div><button class="pill" id="random">Al azar</button><div id="rule" role="status"></div></div>
 </main>
 <dialog id="setup" aria-labelledby="setupTitle">
 <form id="playersForm">
@@ -36,7 +36,7 @@
 <label for="count">¿Cuántos juegan?</label>
 <div class="counter">
 <button type="button" id="less" aria-label="Quitar un jugador">−</button>
-<input id="count" type="number" inputmode="numeric" min="2" step="1" required aria-describedby="order">
+<input id="count" type="number" inputmode="numeric" min="2" max="25" step="1" required aria-describedby="order">
 <button type="button" id="more" aria-label="Sumar un jugador">+</button>
 </div>
 <p id="order" aria-live="polite"></p>
