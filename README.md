@@ -1,6 +1,6 @@
 # SUPERNARE³
 
-Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 66 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los cuatro dorsos antes de revelarla. Ajustes permite empezar otra partida.
+Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 72 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los cuatro dorsos antes de revelarla. Ajustes permite empezar otra partida.
 
 ## Publicar en GitHub Pages
 
@@ -13,7 +13,7 @@ Para probar en una computadora, ejecutá python -m http.server 8000 --bind 127.0
 
 ## Mantenimiento
 
-- cards.json contiene dos mazos (verdad y reto), cada uno con dos listas (normal y picante). Evitá duplicados. Al actualizar se vuelven a mezclar los mazos que cambiaron.
+- cards.json contiene dos mazos (verdad y reto), con las listas normal y picante, más grupal en reto. Evitá duplicados. Al actualizar se vuelven a mezclar los mazos que cambiaron.
 - app.js controla los turnos y el guardado en LocalStorage. Jugá desde una sola pestaña. El progreso queda en ese navegador o instalación.
 - art.js contiene las ilustraciones SVG y style.css define el diseño.
 - sw.js guarda los archivos sin conexión. Incrementá el número de cacheName en cada publicación y actualizá files si agregás recursos. Cerrá todas las ventanas del juego y volvé a abrirlo para usar la versión nueva.

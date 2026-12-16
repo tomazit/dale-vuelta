@@ -166,3 +166,23 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 #giveDevice p{line-height:1.5}
 #giveDevice button{width:100%;margin-top:12px}
 #result:not(:empty){display:block;font:800 30px var(--display);color:var(--accent);margin:24px 0}
+
+.deck.group,#game.team article{--tone:#ffcd47!important;--edge:#c87809!important}
+.deck .team-icon,.team .fire>svg{display:none}
+.deck.group .team-icon{display:block;inset:13% 13% auto;width:74%;height:48%}
+.deck.group>svg:not(.team-icon)>g:last-child{display:none}
+.deck.group strong{top:60%;transform:none;padding:0 7%}
+.group-label{display:block;text-align:center;color:#34001b;font:900 5.5cqw/1.15 var(--display);letter-spacing:.22em;padding-left:.22em}
+.team .group-label{font-size:16px}
+.team article small{width:78%}
+.team article p{font-size:clamp(20px,3.8vh,30px);padding:18px 0}
+.team .fire .group-label{color:#ffdc60;font-size:24px}
+.team .fire b .team-icon{display:block;width:48%;margin:auto;filter:drop-shadow(0 0 20px #ffa400)}
+.team .fire .team-icon g{transform-origin:center;animation:gather .55s cubic-bezier(.2,.85,.3,1.4) both}
+.team .fire .team-icon g:nth-child(3){animation-delay:.12s}
+.team .fire .team-icon g:nth-child(4){animation-delay:.24s}
+@keyframes gather{from{opacity:0;translate:0 -50px}to{opacity:1;translate:0 0}}
+#game.team.ignite[open] .fire{background:repeating-conic-gradient(#ffbb2420 0deg 6deg,transparent 6deg 18deg);mask-image:radial-gradient(ellipse,#000 50%,transparent 73%)}
+.swapping #shuffle.trio .deck{width:min(27vw,32vh,240px);--center:calc(100% + min(4vw,32px))}
+.swapping #shuffle.trio .hot{--center:0px}
+.swapping #shuffle.trio .group{--center:calc(-100% - min(4vw,32px))}

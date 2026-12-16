@@ -28,18 +28,22 @@ function superLogo(i){
  const label='SUPER'+decks[i].name.toUpperCase()
  return `<img class="super-logo" src="${label.toLowerCase()}.webp" alt="${label}">`
 }
+const variants=[['normal','picante'],['normal','picante','grupal']]
+const groupTitle=superLogo(1)+'<span class="group-label">GRUPAL</span>'
 function updateDeck(b,i){
  const pile=state.piles[i], n=pile.length
- const spicy=cards[i][pile[n-1]]?.category==='picante'
+ const category=cards[i][pile[n-1]]?.category
+ const spicy=category==='picante'
+ b.classList.toggle('group',category==='grupal')
  b.classList.toggle('hot',spicy)
- b.querySelector('strong').innerHTML=spicy?superLogo(i):decks[i].name
+ b.querySelector('strong').innerHTML=category==='grupal'?groupTitle:spicy?superLogo(i):decks[i].name
  b.disabled=!n
  b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
 }
 function paint(){
  showTurn()
  const left=state.piles.map(a=>a.length)
- $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
+ $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}${i?teamIcon:""}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  $('decks').querySelectorAll('.deck').forEach((b,i)=>{
   updateDeck(b,i)
   b.onclick=()=>draw(i)
@@ -61,21 +65,22 @@ function draw(i,randomDraw=false,swap=false){
  else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
-// Cycle through the four backs, always landing on the already saved card.
+// Cycle through the backs, always landing on the already saved card.
 const preview=$('shuffle')
-preview.innerHTML=decks.flatMap(({key,name,color,edge},i)=>[false,true].map(hot=>
- `<div class="deck ${key}${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${hot?superLogo(i):name}</strong><small>${hot?'':'Normal'}</small></div>`
-)).join('')
+preview.innerHTML=decks.flatMap(({key,name,color,edge},i)=>variants[i].map(category=>{
+ const hot=category==='picante',group=category==='grupal'
+ return `<div data-kind="${category}" class="deck ${key}${hot?' hot':group?' group':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}${group?teamIcon:''}<strong>${group?groupTitle:hot?superLogo(i):name}</strong><small>${hot||group?'':'Normal'}</small></div>`
+})).join('')
 let swapTimer
 function swapPreview(){
  const [i,j]=state.open
- const hot=cards[i][j].category==='picante'
+ const category=cards[i][j].category
  game.classList.remove('ignite')
  game.classList.add('shuffling','swapping')
  game.setAttribute('aria-label','Cambiando a '+decks[i].name)
- for(const variant of [0,1]){
-  const back=preview.children[2*i+variant]
-  back.classList.add(variant===Number(hot)?'chosen':'discarded')
+ preview.classList.toggle('trio',i===1)
+ for(const back of preview.querySelectorAll('.'+decks[i].key)){
+  back.classList.add(back.dataset.kind===category?'chosen':'discarded')
  }
  game.showModal()
  swapTimer=setTimeout(endPreview,1450)
@@ -84,7 +89,7 @@ let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
  const count=preview.children.length
- const target=i*2+Number(cards[i][j].category==='picante')
+ const target=[...preview.children].findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
  const duration=1850
  const start=performance.now()
@@ -115,7 +120,7 @@ function endPreview(){
  for(const back of preview.children)back.classList.remove('chosen','discarded')
  game.removeAttribute('aria-label')
  preview.querySelector('.current')?.classList.remove('current')
- reveal()
+ reveal(cards[state.open[0]][state.open[1]].category==='grupal')
  $('done').focus({preventScroll:true})
 }
 let revealTimer
@@ -125,16 +130,19 @@ function reveal(animate=false){
  const {category}=cards[i][j]
  $('current').textContent='Jugador '+state.turn
  const hot=category==='picante'
- const ignite=hot&&animate
+ const group=category==='grupal'
+ game.classList.toggle('team',group)
+ if(group)$('current').textContent='Lee el jugador '+state.turn
+ const ignite=(hot||group)&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
  $('swap').hidden=!canSwap()
  $('swap').textContent='Cambiar a '+decks[1-i].name
- game.querySelector('article small').innerHTML=hot?superLogo(i):decks[i].name+' · Normal'
- game.querySelector('.fire b').innerHTML=hot?superLogo(i):''
+ game.querySelector('article small').innerHTML=group?groupTitle:hot?superLogo(i):decks[i].name+' · Normal'
+ game.querySelector('.fire b').innerHTML=group?teamIcon+groupTitle:hot?superLogo(i):''
  game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
  $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
- game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
+ game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
  if(!game.open)game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -177,14 +185,21 @@ function modal(title,body){
 async function init(){
  const res=await fetch('cards.json')
  const data=await res.json()
- cards=decks.map(({key})=>
-  ['normal','picante'].flatMap(category=>data[key][category].map(text=>({text,category})))
+ cards=decks.map(({key},i)=>
+  variants[i].flatMap(category=>data[key][category].map(text=>({text,category})))
  )
  const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
  let old
  try{old=JSON.parse(localStorage.getItem('dale-vuelta'))}catch{}
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
+ // Insert the new group cards without replaying previously consumed challenges.
+ const prior=cards[1].filter(c=>c.category!=='grupal')
+ if(old?.hashes?.[1]===fingerprint(prior)&&old.piles?.[1]){
+  const pile=old.piles[1]
+  for(let j=prior.length;j<cards[1].length;j++)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+  old.hashes[1]=hashes[1]
+ }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
