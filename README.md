@@ -33,4 +33,4 @@ Agregá {secreto} al texto para habilitar el sorteo privado de un solo uso. El r
 
 Tocá el indicador de turno para editar los asientos. Las flechas recorren el orden físico. Listo suma una jugada por participante y salta a quienes ya jugaron. Al completar la ronda se deshacen los cambios temporales.
 
-Cada partida dura cinco rondas, con 2 a 25 jugadores. Los SUPERRETOS individuales y grupales se habilitan en la tercera. Si falta completar un SUPERRETO individual, se reserva el último turno. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.
+Cada partida dura cinco rondas, con 2 a 25 jugadores. Se garantiza al menos un SUPERRETO GRUPAL en cada ronda y uno individual desde la tercera. Se reservan los turnos necesarios para completarlos. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.

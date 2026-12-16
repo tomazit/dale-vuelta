@@ -153,7 +153,7 @@ article small:has(.super-logo){width:95%}
  --center:calc(50% + min(2vw,16px));
  animation:pairIn .28s ease-out both
 }
-#shuffle .chosen.hot{--center:calc(-50% - min(2vw,16px))}
+#shuffle .chosen.hot,#shuffle:not(.trio) .chosen.group{--center:calc(-50% - min(2vw,16px))}
 #shuffle .chosen{animation:pairIn .28s ease-out both,centerCard .46s .68s cubic-bezier(.2,.8,.24,1) forwards}
 #shuffle .discarded{animation:pairIn .28s ease-out both,fadeCard .32s .53s ease-in forwards}
 @keyframes pairIn{from{opacity:0;transform:translateY(18px) scale(.86)}to{opacity:1;transform:none}}

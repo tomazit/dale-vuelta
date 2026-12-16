@@ -36,7 +36,7 @@ function showSetup(resume=false){
   $('less').disabled=!valid()||n===2
   $('more').disabled=!valid()||n===25
   $('start').disabled=!valid()
-  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. Son 5 rondas. Desde la tercera, al menos un SUPERRETO por ronda.':'Ingresá un número entero entre 2 y 25.'
+  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual.':'Ingresá un número entero entre 2 y 25.'
  }
  panel.close()
  input.value=state.players||15

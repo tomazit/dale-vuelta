@@ -38,7 +38,7 @@ function updateDeck(b,i){
  b.classList.toggle('hot',spicy)
  b.querySelector('strong').innerHTML=category==='grupal'?groupTitle:spicy?superLogo(i):decks[i].name
  b.disabled=!n
- b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):finished()?'Fin':requiredSuper()?'Turno especial':state.piles[i].length?'Reservado':'Agotado'
+ b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):finished()?'Fin':requiredKind()?'Turno especial':state.piles[i].length?'Reservado':'Agotado'
 }
 function paint(){
  showTurn()
@@ -61,7 +61,7 @@ function draw(i,randomDraw=false,swap=false){
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion&&(i===0||state.round>=UNLOCK))swapPreview()
+ if(swap&&motion)swapPreview()
  else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
@@ -78,8 +78,9 @@ function swapPreview(){
  game.classList.remove('ignite')
  game.classList.add('shuffling','swapping')
  game.setAttribute('aria-label','Cambiando a '+decks[i].name)
- preview.classList.toggle('trio',i===1)
+ preview.classList.toggle('trio',i===1&&state.round>=UNLOCK)
  for(const back of preview.querySelectorAll('.'+decks[i].key)){
+  if(i===1&&state.round<UNLOCK&&back.dataset.kind==='picante')continue
   back.classList.add(back.dataset.kind===category?'chosen':'discarded')
  }
  game.showModal()
@@ -88,7 +89,7 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const backs=[...preview.children].filter(b=>state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind==="normal")
+ const backs=[...preview.children].filter(b=>state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
  const count=backs.length
  const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
@@ -159,6 +160,7 @@ function finish(){
  if(!state.open)return
  clearTimeout(revealTimer)
  const [i,j]=state.open
+ if(i===1&&cards[i][j].category==='grupal')state.groupDone=true
  if(i===1&&cards[i][j].category==='picante')state.superDone=true
  state.open=null
  completeTurn()
@@ -166,8 +168,9 @@ function finish(){
  refreshDecks()
 }
 function canSwap(){
- if(!state.open?.[3]||requiredSuper()||state.piles.flat().length<remainingTurns())return false
+ if(!state.open?.[3]||requiredKind()||state.piles.flat().length<remainingTurns())return false
  const [i,j]=state.open
+ if(i===1&&cards[i][j].category==='grupal'&&specialCount('grupal')<=ROUNDS-state.round)return false
  if(i===1&&cards[i][j].category==='picante'&&!state.superDone&&
     state.piles[1].filter(k=>cards[1][k].category==='picante').length<=ROUNDS-state.round)return false
  return available(1-i).length>0

@@ -2,6 +2,7 @@ function initSeats(old){
  state.order=old?.order??Array.from({length:state.players},(_,i)=>i+1)
  state.played=old?.played??[]
  state.round=old?.round??1
+ state.groupDone=old?.groupDone??false
  state.superDone=old?.superDone??false
  state.permanent=old?.permanent??null
 }
@@ -21,6 +22,7 @@ function completeTurn(){
   state.permanent=null
   state.played=[]
   state.round++
+  state.groupDone=false
   state.superDone=false
   state.turn=state.order[0]
   return
