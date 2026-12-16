@@ -36,12 +36,15 @@ function tone(){
  o.connect(g).connect(audio.destination);o.start();o.stop(t+.17)
  }catch{}
 }
+function superLogo(i){
+ const label='SUPER'+decks[i].name.toUpperCase()
+ return `<img class="super-logo" src="${label.toLowerCase()}.webp" alt="${label}">`
+}
 function updateDeck(b,i){
  const pile=state.piles[i], n=pile.length
  const spicy=cards[i][pile[n-1]]?.category==='picante'
  b.classList.toggle('hot',spicy)
- if(spicy)b.setAttribute('aria-description','La próxima carta es picante')
- else b.removeAttribute('aria-description')
+ b.querySelector('strong').innerHTML=spicy?superLogo(i):decks[i].name
  b.disabled=!n
  b.querySelector('small').textContent=n?n+(n===1?' carta':' cartas'):'Agotado'
 }
@@ -71,7 +74,7 @@ function draw(i,randomDraw=false){
 // Cycle through the four backs, always landing on the already saved card.
 const preview=$('shuffle')
 preview.innerHTML=decks.flatMap(({key,name,color,edge},i)=>[false,true].map(hot=>
- `<div class="deck ${key}${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${name}</strong><small>${hot?'Picante':'Normal'}</small></div>`
+ `<div class="deck ${key}${hot?' hot':''}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}<strong>${hot?superLogo(i):name}</strong><small>${hot?'':'Normal'}</small></div>`
 )).join('')
 let previewFrame
 function shufflePreview(){
@@ -121,7 +124,8 @@ function reveal(animate=false){
  $('done').disabled=ignite
  $('swap').hidden=!canSwap()
  $('swap').textContent='Cambiar a '+decks[1-i].name
- game.querySelector('article small').textContent=decks[i].name+(hot?' · 🔥 Picante':' · Normal')
+ game.querySelector('article small').innerHTML=hot?superLogo(i):decks[i].name+' · Normal'
+ game.querySelector('.fire b').innerHTML=hot?superLogo(i):''
  game.querySelector('p').textContent=state.open[2]
  game.querySelector('footer').textContent=['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':'Vale sin alcohol. Podés pasar sin penalización.'][i]
  if(!game.open)game.showModal()
@@ -162,7 +166,7 @@ function modal(title,body){
  panel.querySelector('button').onclick=()=>panel.close()
  if(!panel.open)panel.showModal()
 }
-$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Solo «Al azar» permite cambiar una vez al otro mazo si quedan cartas. La primera se descarta y seguís en el mismo turno. Si un mazo tiene llamas, la próxima carta es picante.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
+$('help').onclick=()=>modal('Cómo jugar','<p>Numérense desde el 1 en orden de ronda. Cada vez que alguien toca «Listo», el turno pasa al número siguiente. Después del último vuelve al 1. Las flechas cambian el turno sin gastar cartas. En tu turno elegí un mazo o tocá «Al azar». Solo «Al azar» permite cambiar una vez al otro mazo si quedan cartas. La primera se descarta y seguís en el mismo turno. Las llamas anuncian una SUPERVERDAD o un SUPERRETO.</p><p><b>Verdad</b> · Contestá la pregunta.<br><b>Reto</b> · Cumplí la consigna.</p><p>Pedí permiso antes de incluir a alguien. Cualquiera puede pasar sin explicar por qué. Tocá «Listo» para cerrar la carta. La siguiente se saca cuando alguien elige un mazo o toca «Al azar».</p><p>Para instalar en iPad, abrí el juego en Safari y elegí Compartir → Agregar a inicio.</p>')
 
 function soundIcon(){
  $('sound').setAttribute('aria-pressed',state.sound)

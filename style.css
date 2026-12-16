@@ -140,3 +140,8 @@ footer{font-size:15px;color:var(--ink)}
 #shotList output{text-align:center;font:800 18px var(--display);padding:0 4px}
 #served{text-align:center;background:#480024;color:#ffd9ed;border-radius:14px;padding:15px 10px;margin-top:15px;font-weight:800}
 @media(max-width:430px){#panel{padding:18px}#shotList strong{font-size:14px}}
+
+.super-logo{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #350021) drop-shadow(0 0 4px #54002988)}
+.deck.hot strong{transform:none;top:63%;padding:0 4%}
+article small:has(.super-logo){width:95%}
+.fire b{width:88%}
