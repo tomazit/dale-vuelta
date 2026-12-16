@@ -208,6 +208,11 @@ async function init(){
   for(let j=prior.length;j<cards[1].length;j++)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
   old.hashes[1]=hashes[1]
  }
+ // This translation preserves every card index.
+ if(old?.hashes?.[1]===670854520&&hashes[1]===-128935736){
+  old.hashes[1]=hashes[1]
+  if(old.open?.[0]===1&&old.open[1]===28)old.open[2]=cards[1][28].text
+ }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
