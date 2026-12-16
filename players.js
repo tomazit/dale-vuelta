@@ -4,6 +4,12 @@ function eligible(text,count){
  return playerSlots(text).length<count && (count>=3||!/{dosIzquierda}|{secreto}/.test(text))
 }
 function resolvePlayers(text,count,turn){
+ if(text.includes('derecha de Nico')&&state.nico){
+  const right=neighbor(state.nico,1)
+  if(turn===state.nico)return 'Nico, jugá toda la ronda de la mano del jugador '+right+', que está a tu derecha.'
+  if(turn===right)return 'Ya estás a la derecha de Nico (jugador '+state.nico+'). Jugá toda la ronda de su mano.'
+  return 'Cambiá de lugar con el jugador '+right+', que está a la derecha de Nico (jugador '+state.nico+'). Jugá toda la ronda de la mano de Nico.'
+ }
  const offset=steps=>state.order[(state.order.indexOf(turn)+steps+count)%count]
  text=text.replaceAll('{derecha}',offset(1))
           .replaceAll('{izquierda}',offset(-1))
@@ -28,15 +34,30 @@ function resolvePlayers(text,count,turn){
  return text
 }
 
+function nicoOptions(count){
+ return '<option value="">Elegí el número de Nico</option>'+Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'">Jugador '+(i+1)+'</option>').join('')
+}
+function editNico(){
+ modal('Número de Nico','<select aria-label="Número de Nico" id="nicoEdit">'+nicoOptions(state.players)+'</select><button class="primary" id="saveNico">Guardar</button>')
+ $('nicoEdit').value=state.nico||''
+ $('saveNico').onclick=()=>{
+  if(!$('nicoEdit').value)return
+  state.nico=Number($('nicoEdit').value)
+  save();panel.close()
+ }
+}
 function showSetup(resume=false){
  const setup=$('setup'),input=$('count')
- const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=25&&input.valueAsNumber>=2
+ const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=23&&input.valueAsNumber>=2
  function refresh(){
   const n=input.valueAsNumber
+  const selected=$('nico').value
+  $('nico').innerHTML=nicoOptions(valid()?n:0)
+  $('nico').value=selected||''
   $('less').disabled=!valid()||n===2
-  $('more').disabled=!valid()||n===25
+  $('more').disabled=!valid()||n===23
   $('start').disabled=!valid()
-  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual.':'Ingresá un número entero entre 2 y 25.'
+  $('order').textContent=valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual. En la quinta solo hay SUPERRETOS.':'Ingresá un número entero entre 2 y 23.'
  }
  panel.close()
  input.value=state.players||15
@@ -55,6 +76,7 @@ function showSetup(resume=false){
   e.preventDefault()
   if(!valid())return
   state.players=input.valueAsNumber
+  state.nico=Number($('nico').value)
   state.turn=1
   initSeats()
   if(!resume){
@@ -67,6 +89,7 @@ function showSetup(resume=false){
   save();paint()
   if(state.open)reveal()
  }
+ $('nico').innerHTML=''
  refresh()
  setup.showModal()
 }

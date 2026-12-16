@@ -1,6 +1,6 @@
 # SUPERNARE³
 
-Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 72 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los cuatro dorsos antes de revelarla. Ajustes permite empezar otra partida.
+Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 73 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los dorsos disponibles antes de revelarla. Ajustes permite empezar otra partida.
 
 ## Publicar en GitHub Pages
 
@@ -33,4 +33,6 @@ Agregá {secreto} al texto para habilitar el sorteo privado de un solo uso. El r
 
 Tocá el indicador de turno para editar los asientos. Las flechas recorren el orden físico. Listo suma una jugada por participante y salta a quienes ya jugaron. Al completar la ronda se deshacen los cambios temporales.
 
-Cada partida dura cinco rondas, con 2 a 25 jugadores. Se garantiza al menos un SUPERRETO GRUPAL en cada ronda y uno individual desde la tercera. Se reservan los turnos necesarios para completarlos. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.
+Cada partida dura cinco rondas, con 2 a 23 jugadores. Se garantiza al menos un SUPERRETO GRUPAL en cada ronda y uno individual desde la tercera. Se reservan los turnos necesarios para completarlos. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.
+
+El número de Nico se elige al empezar y se puede corregir en Ajustes. La ronda 5 solo permite SUPERRETOS individuales y grupales.

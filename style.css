@@ -217,3 +217,5 @@ article:has(#secret:not([hidden])) p{font-size:clamp(19px,3.3vh,28px);padding:18
 #catalog li{margin:16px 10px;line-height:1.5;font-weight:500}
 #catalog li::marker{color:var(--accent)}
 footer:empty{display:none}
+
+#nico,#nicoEdit{display:block;width:100%;padding:12px;margin:10px 0;border-radius:14px;border:1px solid var(--line);background:#290017;color:white;font:600 17px var(--font)}

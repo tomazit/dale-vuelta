@@ -89,7 +89,7 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const backs=[...preview.children].filter(b=>state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
+ const backs=[...preview.children].filter(b=>state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
  const count=backs.length
  const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
@@ -170,6 +170,7 @@ function finish(){
 function canSwap(){
  if(!state.open?.[3]||requiredKind()||state.piles.flat().length<remainingTurns())return false
  const [i,j]=state.open
+ if(i===1&&cards[i][j].category!=='normal'&&specialBudget()<0)return false
  if(i===1&&cards[i][j].category==='grupal'&&specialCount('grupal')<=ROUNDS-state.round)return false
  if(i===1&&cards[i][j].category==='picante'&&!state.superDone&&
     state.piles[1].filter(k=>cards[1][k].category==='picante').length<=ROUNDS-state.round)return false
@@ -217,6 +218,7 @@ async function init(){
  state={
   hashes,
   players:old?.players,
+  nico:old?.nico,
   shots:old?.shots??{},
   turn:old?.turn||1,
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
@@ -226,7 +228,8 @@ async function init(){
  save();paint()
  $('settings').onclick=()=>{
  const total=cards.flat().filter(card=>eligible(card.text,state.players)).length
- modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
+ modal('Ajustes','<p>Jugadas · '+(total-state.piles.flat().length)+' de '+total+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
+ $('changeNico').onclick=editNico
  $('positions').onclick=()=>{panel.close();editSeats()}
  $('debug').onclick=debugLogin
  $('shots').onclick=showShots
@@ -234,6 +237,7 @@ async function init(){
  }
  if(!state.players)showSetup(true)
  else if(state.open)reveal()
+ else if(!state.nico)editNico()
 }
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')
