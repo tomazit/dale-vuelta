@@ -63,7 +63,7 @@ function draw(i,randomDraw=false,swap=false){
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion&&state.gaia)swapPreview()
+ if(swap&&motion&&(state.gaia||i===0))swapPreview()
  else if(randomDraw&&motion&&(state.gaia||state.round!==ROUNDS))shufflePreview()
  else reveal(true)
 }
@@ -91,7 +91,7 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const backs=[...preview.children].filter(b=>!state.gaia?b.dataset.kind==="normal"&&(state.round!==ROUNDS||b.classList.contains("reto")):state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
+ const backs=[...preview.children].filter(b=>!state.gaia?(b.classList.contains("reto")?b.dataset.kind==="normal":state.round!==ROUNDS):state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
  const count=backs.length
  const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
@@ -198,8 +198,7 @@ let data
 const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
 function configureCards(gaia){
  cards=decks.map(({key},i)=>
-  (gaia?variants[i]:['normal']).flatMap(category=>data[key][category]
-   .filter(text=>gaia||!data.soloGaia.includes(text)).map(text=>({text,category})))
+  (i===0||gaia?variants[i]:['normal']).flatMap(category=>data[key][category].map(text=>({text,category})))
  )
 
 }
@@ -211,6 +210,19 @@ async function init(){
  configureCards(old?.gaia??true)
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
+ // Before this update Gaia-off games used normal truths 0 and 2 through 31.
+ if(old?.gaia===false&&old.piles?.[0]){
+  const legacy=[0,...Array.from({length:30},(_,i)=>i+2)]
+  if(old.hashes?.[0]===fingerprint(legacy.map(j=>cards[0][j]))){
+   const pile=old.piles[0].map(j=>legacy[j])
+   cards[0].forEach((_,j)=>{
+    if(!legacy.includes(j))pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+   })
+   old.piles[0]=pile
+   for(const ref of [old.open,old.lastCard])if(ref?.[0]===0)ref[1]=legacy[ref[1]]
+   old.hashes[0]=hashes[0]
+  }
+ }
  // Insert the new group cards without replaying previously consumed challenges.
  const prior=cards[1].filter(c=>c.category!=='grupal')
  if(old?.hashes?.[1]===fingerprint(prior)&&old.piles?.[1]){

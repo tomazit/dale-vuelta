@@ -21,7 +21,7 @@ function showCatalog(){
  modal('Cartas · '+cards.flat().length,'<div id="catalog"></div><button id="back">Volver a ajustes</button>')
  $('back').onclick=()=>$('settings').click()
  variants.forEach((types,i)=>types.forEach((category,j)=>{
-  if(!state.gaia&&category!=='normal')return
+  if(i===1&&!state.gaia&&category!=='normal')return
   const block=document.createElement('details')
   const title=document.createElement('summary')
   const list=document.createElement('ol')
