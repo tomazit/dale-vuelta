@@ -223,6 +223,17 @@ async function init(){
   old.hashes[1]=hashes[1]
   if(old.open?.[0]===1&&old.open[1]===28)old.open[2]=cards[1][28].text
  }
+ // Four normal challenges were inserted before the special cards.
+ const start=cards[1].findIndex(c=>c.text.includes('{rondaMasDos}'))
+ const previous=cards[1].filter((_,j)=>j<start||j>=start+4)
+ if(start>=0&&old?.piles?.[1]&&old.hashes?.[1]===fingerprint(previous)){
+  const remap=j=>j<start?j:j+4
+  const pile=old.piles[1].map(remap)
+  for(let j=start;j<start+4;j++)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+  old.piles[1]=pile
+  for(const ref of [old.open,old.lastCard])if(ref?.[0]===1)ref[1]=remap(ref[1])
+  old.hashes[1]=hashes[1]
+ }
  if(old?.gaia===false&&old.piles?.[1]&&old.hashes[1]!==hashes[1]){
   old.piles[1]=old.piles[1].filter(j=>j<cards[1].length)
   if(old.open?.[0]===1&&old.open[1]>=cards[1].length)old.open=null

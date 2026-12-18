@@ -12,6 +12,7 @@ function resolvePlayers(text,count,turn){
  }
  const offset=steps=>state.order[(state.order.indexOf(turn)+steps+count)%count]
  text=text.replaceAll('{derecha}',offset(1))
+          .replaceAll('{rondaMasDos}',Math.min(ROUNDS,state.round+2))
           .replaceAll('{izquierda}',offset(-1))
           .replaceAll('{enfrente}',offset(Math.floor(count/2)))
           .replaceAll('{dosIzquierda}',offset(-2))

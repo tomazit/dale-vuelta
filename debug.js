@@ -28,7 +28,7 @@ function showCatalog(){
   for(const card of cards[i].filter(c=>c.category===category)){
    const row=document.createElement('li')
    row.textContent=card.text.replaceAll('{jugador}','X').replaceAll('{pasos}','X lugares')
-    .replace(/\{(?:derecha|izquierda|enfrente|dosIzquierda)\}/g,'X').replaceAll('{secreto}','(Sorteo secreto)')
+    .replace(/\{(?:derecha|izquierda|enfrente|dosIzquierda)\}/g,'X').replaceAll('{rondaMasDos}','actual + 2 (máximo 5)').replaceAll('{secreto}','(Sorteo secreto)')
    list.append(row)
   }
   title.textContent=titles[i][j]+' · '+list.childElementCount
