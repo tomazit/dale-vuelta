@@ -62,7 +62,7 @@ function showSetup(resume=false){
   $('less').disabled=!valid()||n===2
   $('more').disabled=!valid()||n===23
   $('start').disabled=!valid()
-  $('order').textContent=valid()&&!gaia.checked?'Todas las verdades y SUPERVERDADES, incluidas las sexuales, siguen disponibles. Se desactivan los SUPERRETOS individuales y grupales. En la quinta ronda solo hay retos normales.':valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual. En la quinta solo hay SUPERRETOS.':'Ingresá un número entero entre 2 y 23.'
+  $('order').textContent=valid()&&!gaia.checked?'Todas las verdades y SUPERVERDADES, incluidas las sexuales, siguen disponibles. Solo se desactivan los SUPERRETOS individuales. Hay un SUPERRETO GRUPAL garantizado por ronda. En la quinta hay retos normales y grupales.':valid()?'Numérense del 1 al '+n+' en el orden de la ronda. En cada una de las 5 rondas hay un SUPERRETO GRUPAL garantizado. Desde la tercera, también uno individual. En la quinta solo hay SUPERRETOS.':'Ingresá un número entero entre 2 y 23.'
  }
  panel.close()
  input.value=state.players||15

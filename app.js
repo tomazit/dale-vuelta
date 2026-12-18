@@ -63,8 +63,8 @@ function draw(i,randomDraw=false,swap=false){
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion&&(state.gaia||i===0))swapPreview()
- else if(randomDraw&&motion&&(state.gaia||state.round!==ROUNDS))shufflePreview()
+ if(swap&&motion)swapPreview()
+ else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
 // Cycle through the backs, always landing on the already saved card.
@@ -80,9 +80,9 @@ function swapPreview(){
  game.classList.remove('ignite')
  game.classList.add('shuffling','swapping')
  game.setAttribute('aria-label','Cambiando a '+decks[i].name)
- preview.classList.toggle('trio',i===1&&state.round>=UNLOCK)
+ preview.classList.toggle('trio',i===1&&state.gaia&&state.round>=UNLOCK)
  for(const back of preview.querySelectorAll('.'+decks[i].key)){
-  if(i===1&&state.round<UNLOCK&&back.dataset.kind==='picante')continue
+  if(i===1&&(!state.gaia||state.round<UNLOCK)&&back.dataset.kind==='picante')continue
   back.classList.add(back.dataset.kind===category?'chosen':'discarded')
  }
  game.showModal()
@@ -91,7 +91,7 @@ function swapPreview(){
 let previewFrame
 function shufflePreview(){
  const [i,j]=state.open
- const backs=[...preview.children].filter(b=>!state.gaia?(b.classList.contains("reto")?b.dataset.kind==="normal":state.round!==ROUNDS):state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
+ const backs=[...preview.children].filter(b=>!state.gaia?(b.classList.contains("reto")?b.dataset.kind!=="picante":state.round!==ROUNDS):state.round===ROUNDS?b.classList.contains('reto')&&b.dataset.kind!=='normal':state.round>=UNLOCK||!b.classList.contains("reto")||b.dataset.kind!=="picante")
  const count=backs.length
  const target=backs.findIndex(b=>b.classList.contains(decks[i].key)&&b.dataset.kind===cards[i][j].category)
  const steps=count*2+target+1
@@ -198,7 +198,7 @@ let data
 const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
 function configureCards(gaia){
  cards=decks.map(({key},i)=>
-  (i===0||gaia?variants[i]:['normal']).flatMap(category=>data[key][category].map(text=>({text,category})))
+  (i===0||gaia?variants[i]:['normal','grupal']).flatMap(category=>data[key][category].map(text=>({text,category})))
  )
 
 }
@@ -235,21 +235,20 @@ async function init(){
   old.hashes[1]=hashes[1]
   if(old.open?.[0]===1&&old.open[1]===28)old.open[2]=cards[1][28].text
  }
- // Four normal challenges were inserted before the special cards.
- const start=cards[1].findIndex(c=>c.text.includes('{rondaMasDos}'))
- const previous=cards[1].filter((_,j)=>j<start||j>=start+4)
- if(start>=0&&old?.piles?.[1]&&old.hashes?.[1]===fingerprint(previous)){
-  const remap=j=>j<start?j:j+4
-  const pile=old.piles[1].map(remap)
-  for(let j=start;j<start+4;j++)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
-  old.piles[1]=pile
-  for(const ref of [old.open,old.lastCard])if(ref?.[0]===1)ref[1]=remap(ref[1])
-  old.hashes[1]=hashes[1]
- }
- if(old?.gaia===false&&old.piles?.[1]&&old.hashes[1]!==hashes[1]){
-  old.piles[1]=old.piles[1].filter(j=>j<cards[1].length)
-  if(old.open?.[0]===1&&old.open[1]>=cards[1].length)old.open=null
-  old.hashes[1]=hashes[1]
+ // Map saved challenge indices across the metegol and Gaia updates.
+ if(old?.piles?.[1]&&old.hashes[1]!==hashes[1]){
+  for(const normalCount of [48,44]){
+   const legacy=cards[1].map((_,j)=>j).filter(j=>j<normalCount||(old.gaia!==false&&j>=49))
+   if(old.hashes[1]!==fingerprint(legacy.map(j=>cards[1][j])))continue
+   const pile=old.piles[1].map(j=>legacy[j])
+   cards[1].forEach((_,j)=>{
+    if(!legacy.includes(j))pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+   })
+   old.piles[1]=pile
+   for(const ref of [old.open,old.lastCard])if(ref?.[0]===1)ref[1]=legacy[ref[1]]
+   old.hashes[1]=hashes[1]
+   break
+  }
  }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
