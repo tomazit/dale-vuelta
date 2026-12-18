@@ -1,6 +1,6 @@
 # SUPERNARE³
 
-Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 80 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los dorsos disponibles antes de revelarla. Ajustes permite empezar otra partida.
+Juego local para compartir un dispositivo. Cada partida mezcla dos mazos independientes con 53 verdades y 82 retos. Las cartas se retiran al abrirlas y quedan visibles hasta tocar Listo. Al cerrarse la carta, elegí un mazo o tocá Al azar. Al azar elige una sola carta entre los mazos disponibles y muestra los dorsos disponibles antes de revelarla. Ajustes permite empezar otra partida.
 
 ## Publicar en GitHub Pages
 
