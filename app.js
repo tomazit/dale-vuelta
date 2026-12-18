@@ -187,6 +187,11 @@ $('swap').onclick=()=>{
  game.close()
  draw(1-i,false,true)
 }
+$('failed').onclick=()=>{
+ if(!state.open||$('done').disabled||game.classList.contains('shuffling'))return
+ state.shots[state.turn]=(state.shots[state.turn]||0)+1
+ finish()
+}
 $('done').onclick=()=>{if(!promptMove())finish()}
 function modal(title,body){
  panel.innerHTML='<button class="close" aria-label="Cerrar">✕</button><h2>'+title+'</h2>'+body

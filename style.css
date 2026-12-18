@@ -40,7 +40,12 @@ article small{color:var(--ink);font-size:clamp(14px,4vw,20px);font-weight:800}
 article p{font-size:clamp(23px,4.1vh,36px);font-weight:800;letter-spacing:-.035em;line-height:1.27;margin:auto;padding:30px 0;text-wrap:balance}
 footer{font-size:15px;color:var(--ink)}
 .actions{gap:14px;margin-top:22px}
-.actions button{flex:1;min-height:54px}
+.actions button{flex:1;min-height:54px;padding:0 8px}
+#failed{background:#31051c;border-color:#ff78ae;color:#ffd8eb}
+@media(max-width:490px){
+ .actions{flex-wrap:wrap;gap:8px;margin-top:12px}
+ .actions #swap{flex:0 0 100%}
+}
 
 @keyframes arrive{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 @media(orientation:landscape) and (max-width:1120px){header{right:1.5vw}h1{width:min(64vw,91vh)}}
