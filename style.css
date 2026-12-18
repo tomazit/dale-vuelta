@@ -2,7 +2,11 @@
 @font-face{font-family:Orbitron;src:url(orbitron.ttf);font-weight:400 900;font-display:swap}
 :root{--display:Orbitron,system-ui,sans-serif;--chrome:linear-gradient(172deg,#fff 2%,#ff98cf 13%,#590036 22%,#fff 32%,#ff2598 51%,#5c0036 62%,white 81%,#fa138e 95%);--bg:#050003;--ink:#200014;--white:#fff8fd;--accent:#ff72bd;--line:#ff78ba77;--surface:#1e0013;--font:Jakarta,system-ui,sans-serif;--gap:clamp(14px,3.4vw,48px);--radius:24px;--pill:99px;--shadow:0 20px 40px #0005;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;--scene:url(club.webp);background:linear-gradient(#05000329,transparent 52%),var(--bg) var(--scene) center/100% 100% no-repeat;color:var(--white);word-spacing:.06em;font:600 16px var(--font);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#club{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;visibility:hidden}
+.club-ready #club{visibility:visible}
+.club-ready h1 img{opacity:0}
+.club-ready #game::backdrop{background:#090006b8;backdrop-filter:blur(6px)}
+body{position:relative;isolation:isolate;margin:0;--scene:url(club.webp);background:linear-gradient(#05000329,transparent 52%),var(--bg) var(--scene) center/100% 100% no-repeat;color:var(--white);word-spacing:.06em;font:600 16px var(--font);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header,nav,.brand,button,.actions,section,main{display:flex;align-items:center;justify-content:center}
 header{position:absolute;right:3vw;top:max(env(safe-area-inset-top),3vh);z-index:1}
 nav button,.close{background:#14000ddd;color:#ffb8df;box-shadow:0 0 15px #ff008438}

@@ -38,3 +38,6 @@ Cada partida dura cinco rondas, con 2 a 23 jugadores. Se garantiza al menos un S
 El número de Nico se elige al empezar y se puede corregir en Ajustes. Con Gaia activo, la ronda 5 solo permite SUPERRETOS individuales y grupales.
 
 Modo Gaia está activo por defecto. Al apagarlo solo se excluyen los SUPERRETOS individuales. Las verdades y SUPERVERDADES sexuales siguen habilitadas en ambos modos. Al agotarse las opciones permitidas, se mezclan otra vez las cartas del juego habilitadas para esa ronda. Sin Gaia, la última ronda incluye retos normales y grupales. Siempre hay un grupal garantizado por ronda.
+
+### Fondo 3D
+La escena adapta el cartel y el club de tomazit/supernare3 (71f486e). Usa Three.js incluido en club.min.js, sin servicios externos. Para recompilar desde la raíz con Node instalado, ejecutá `npm install --no-save --package-lock=false three@0.187.0 esbuild@0.28.2` y luego `npx esbuild scene/sign.js --bundle --minify --outfile=club.min.js`. Actualizá la versión de caché en sw.js al publicar cambios. Si falta WebGL 2, se conservan el fondo y el título estáticos. La animación se pausa en los diálogos, con la página oculta o con movimiento reducido.
