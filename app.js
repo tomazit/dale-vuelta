@@ -242,8 +242,8 @@ async function init(){
  }
  // Map saved challenge indices across the metegol and Gaia updates.
  if(old?.piles?.[1]&&old.hashes[1]!==hashes[1]){
-  for(const normalCount of [48,44]){
-   const legacy=cards[1].map((_,j)=>j).filter(j=>j<normalCount||(old.gaia!==false&&j>=49))
+  for(const normalCount of [49,48,44]){
+   const legacy=cards[1].map((_,j)=>j).filter(j=>j<normalCount||(cards[1][j].category!=='normal'&&(normalCount>=49||old.gaia!==false)))
    if(old.hashes[1]!==fingerprint(legacy.map(j=>cards[1][j])))continue
    const pile=old.piles[1].map(j=>legacy[j])
    cards[1].forEach((_,j)=>{
