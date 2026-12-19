@@ -105,7 +105,7 @@ renderer.autoClear=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const mobile=matchMedia('(pointer: coarse), (max-width: 760px)');
 let tx=0,ty=0,rx=0,ry=0,last=0,w,h,width,height;
-let left,bottom;
+
 function draw(){
  const t=clock.value;
  club.update(t);
@@ -113,6 +113,10 @@ function draw(){
  renderer.clear();
  renderer.render(club.stage,club.camera);
  renderer.clearDepth();
+ // Flex centering moves the heading when the decks load, even if its size stays fixed.
+ const box=title.getBoundingClientRect(),bounds=canvas.getBoundingClientRect();
+ const left=box.left-bounds.left;
+ const bottom=bounds.bottom-box.top-(box.height+height)/2;
  renderer.setViewport(left,bottom,width,height);
  sign.rotation.set(-.23+ry,.045+rx,.016);
  sparks.forEach((spark,i)=>{
@@ -125,10 +129,7 @@ function draw(){
 }
 function resize(){
  w=canvas.clientWidth;h=canvas.clientHeight;
- const box=title.getBoundingClientRect(),bounds=canvas.getBoundingClientRect();
- width=box.width; height=width*.34;
- left=box.left-bounds.left;
- bottom=bounds.bottom-box.top-(box.height+height)/2;
+ width=title.getBoundingClientRect().width; height=width*.34;
  renderer.setPixelRatio(Math.min(devicePixelRatio,2,Math.sqrt(1450000/(w*h))));
  renderer.setSize(w,h,false);
  club.resize(w,h);
@@ -170,6 +171,8 @@ window.addEventListener('pointercancel',reset);
 const sizes=new ResizeObserver(resize);
 sizes.observe(canvas);
 sizes.observe(title);
+const layout=new ResizeObserver(draw);
+for(const element of document.querySelectorAll('main > :not(h1)'))layout.observe(element);
 document.addEventListener('visibilitychange',motion);
 const dialogs=new MutationObserver(motion);
 document.querySelectorAll('dialog').forEach(d=>dialogs.observe(d,{attributeFilter:['open']}));

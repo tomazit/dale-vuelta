@@ -292,7 +292,7 @@ async function init(){
   const pile=old.piles[1].map(remap).filter(j=>j!==null)
   cards[1].forEach(({category},j)=>{
    const missing=count&&((category==='normal'&&j>=count-2)||(category==='grupal'&&count<49&&!old.gaia))
-   if(missing||j===cards[1].length-1)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+   if(missing||j>=cards[1].length-2)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
   })
   old.piles[1]=pile
   for(const key of ['open','lastCard']){
@@ -305,6 +305,12 @@ async function init(){
     if(key==='open'&&[6,11,28].includes(j))ref[2]=cards[1][j].text
    }
   }
+  old.hashes[1]=hashes[1]
+ }
+ // Append disparejo at a random position without resetting an active game.
+ if(old?.piles?.[1]&&old.hashes?.[1]===fingerprint(cards[1].slice(0,-1))){
+  const pile=old.piles[1]
+  pile.splice(Math.floor(Math.random()*(pile.length+1)),0,cards[1].length-1)
   old.hashes[1]=hashes[1]
  }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
