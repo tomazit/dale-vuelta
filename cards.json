@@ -75,7 +75,6 @@
       "Intercambiá una prenda o accesorio (buzo, gorra, lentes, campera) con el jugador {enfrente} (enfrente) por tres rondas.",
       "Shot de confianza: tomás un shot si preferís callarte algo; si contás una cagada reciente de joda, el shot se lo toma el jugador {izquierda} (a tu izquierda).",
       "Elegí a un jugador y tomen chupito va, chupito viene: vos tomás de tu vaso y esa persona toma del suyo al mismo tiempo.",
-      "Hacé una imitación exagerada durante 20 segundos de otro jugador de la ronda; si nadie adivina quién es, tomás un shot.",
       "Elegí a un jugador para hacer verdad o shot: te hace una verdad rápida y si no querés contestar, bajás un shot.",
       "Tomate un sorbo cada vez que te toques la cara o el pelo durante la próxima ronda.",
       "Elegí a dos jugadores y armales una escena de pelea o novela dramática de 15 segundos; si no se ríen, toman ellos; si se ríen, tomás vos.",
@@ -144,7 +143,8 @@
       "Todos pongan cara seria. El primero en sonreír toma un shot.",
       "Todos a gatear en fila india por el patio de Nare. ¡Una vuelta completa!",
       "JUEGO DE LAS FOTOS. El jugador de esta carta saca una foto. Quienes salgan en la foto toman un shot.",
-      "El último en sentarse en el piso toma un shot."
+      "El último en sentarse en el piso toma un shot.",
+      "Abrazo grupal a Leo."
     ]
   }
 }

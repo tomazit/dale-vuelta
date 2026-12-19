@@ -151,6 +151,14 @@ footer{font-size:15px;color:var(--ink)}
 @media(max-width:430px){#panel{padding:18px}#shotList strong{font-size:14px}}
 
 .super-logo{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 1px #350021) drop-shadow(0 0 4px #54002988)}
+/* Italian enamel stripe under the chrome SUPERRETO title. */
+:is(.deck strong,article small,.fire b):has(>img[alt="SUPERRETO"])::after{
+ content:"";display:block;width:36%;height:clamp(5px,.8vh,9px);margin:2% auto 0;
+ transform:skewX(-19deg);border-radius:2px;
+ background:linear-gradient(#ffffff55,transparent 45%,#24001840),linear-gradient(90deg,#009246 33.33%,#fff 33.33% 66.67%,#ce1432 66.67%);
+ box-shadow:0 0 0 1px #46002399,0 2px 4px #36001c66
+}
+.deck:is(.hot,.group) strong::after{height:2.2cqw}
 .deck.hot strong{transform:none;top:63%;padding:0 4%}
 article small:has(.super-logo){width:95%}
 .fire b{width:88%}
