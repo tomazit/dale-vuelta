@@ -128,6 +128,18 @@ function endPreview(){
  $('done').focus({preventScroll:true})
 }
 let revealTimer
+function secretKiss(){
+ return state.open[2].includes('{secreto}')&&state.open[2].includes('te da un pico')
+}
+function updatePenalty(){
+ const pair=secretKiss()
+ const button=$('failed')
+ button.hidden=pair&&!Number.isInteger(state.open[4])
+ button.textContent=pair?'No cumplieron':'No cumplió'
+ button.setAttribute('aria-label',pair?'No cumplieron, sumar un shot a cada uno':'No cumplió, sumar un shot')
+ if(pair&&state.open[4]===true)game.querySelector('footer').textContent='Sorteo anterior sin número guardado. Podés registrar los shots en Ajustes.'
+ else if(pair)game.querySelector('footer').textContent='Solo si ambos aceptan. «No cumplieron» suma 1 shot a cada uno. Podés pasar con «Listo».'
+}
 function reveal(animate=false){
  const [i,j]=state.open
  game.style.setProperty('--tone',decks[i].color)
@@ -147,6 +159,7 @@ function reveal(animate=false){
  game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
  $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
  game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':''][i]
+ updatePenalty()
  if(!game.open)game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -188,7 +201,13 @@ $('swap').onclick=()=>{
 }
 $('failed').onclick=()=>{
  if(!state.open||$('done').disabled||game.classList.contains('shuffling'))return
- state.shots[state.turn]=(state.shots[state.turn]||0)+1
+ const players=[state.turn]
+ if(secretKiss()){
+  const partner=state.open[4]
+  if(!Number.isInteger(partner)||partner===state.turn||partner<1||partner>state.players)return
+  players.push(partner)
+ }
+ for(const id of players)state.shots[id]=(state.shots[id]||0)+1
  finish()
 }
 $('done').onclick=()=>{if(!promptMove())finish()}
@@ -329,7 +348,8 @@ $('secret').onclick=()=>{
 $('revealNumber').onclick=()=>{
  if(!state.open||state.open[4])return
  const number=resolvePlayers('{jugador}',state.players,state.turn)
- state.open[4]=true
+ state.open[4]=Number(number)
+ updatePenalty()
  save()
  $('secret').hidden=true
  $('revealNumber').hidden=true
