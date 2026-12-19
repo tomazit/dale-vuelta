@@ -35,7 +35,7 @@ Tocá el indicador de turno para editar los asientos. Las flechas recorren el or
 
 Cada partida dura cinco rondas, con 2 a 23 jugadores. Se garantiza al menos un SUPERRETO GRUPAL en cada ronda y uno individual desde la tercera. Se reservan los turnos necesarios para completarlos. Los cambios se ofrecen solo si quedan suficientes cartas para terminar. Las flechas recorren los turnos pendientes.
 
-El número de Nico se elige al empezar y se puede corregir en Ajustes. Con Gaia activo, la ronda 5 solo permite SUPERRETOS individuales y grupales.
+Con Gaia activo, elegí el número de Nico o «Nico no juega» al empezar o en Ajustes. Si no juega, se deshabilita únicamente su carta. Con Gaia activo, la ronda 5 solo permite SUPERRETOS individuales y grupales.
 
 Modo Gaia está activo por defecto. Al apagarlo solo se excluyen los SUPERRETOS individuales. Las verdades y SUPERVERDADES sexuales siguen habilitadas en ambos modos. Al agotarse las opciones permitidas, se mezclan otra vez las cartas del juego habilitadas para esa ronda. Sin Gaia, la última ronda incluye retos normales y grupales. Cada ronda incluye un grupal extra. Al cerrarlo se conserva el turno y el progreso.
 

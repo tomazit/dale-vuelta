@@ -9,7 +9,7 @@ function refillIfNeeded(){
   const pool=shuffled(deck).filter(j=>{
    const card=deck[j]
    if(card.category==='grupal'&&state.groupDone)return false
-   if(pile.includes(j)||!eligible(card.text,state.players))return false
+   if(!cardEnabled(card)||pile.includes(j)||!eligible(card.text,state.players))return false
    if(forced)return i===1&&card.category===forced
    if(state.round===ROUNDS)return i===1&&(!state.gaia||card.category!=='normal')
    return !i||card.category==='normal'
@@ -25,7 +25,7 @@ function requiredKind(){
  return state.gaia&&state.round>=UNLOCK&&!state.superDone?'picante':null
 }
 function specialCount(kind){
- return state.piles[1].filter(j=>cards[1][j].category===kind).length
+ return state.piles[1].filter(j=>cardEnabled(cards[1][j])&&cards[1][j].category===kind).length
 }
 // Only individual challenges fill player turns in the final round.
 function specialBudget(){
@@ -41,6 +41,7 @@ function available(i){
  const individuals=specialCount('picante')
  const spare=specialBudget()>0
  return pile.filter(j=>{
+  if(!cardEnabled(cards[1][j]))return false
   const kind=cards[1][j].category
   if(forced)return kind===forced
   if(kind==='grupal')return !state.groupDone

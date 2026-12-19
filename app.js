@@ -304,7 +304,7 @@ async function init(){
  }
  if(!state.players)showSetup(true)
  else if(state.open)reveal()
- else if(state.gaia&&!state.nico)editNico()
+ else if(state.gaia&&state.nico==null)editNico()
 }
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')

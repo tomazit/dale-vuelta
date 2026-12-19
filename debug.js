@@ -18,14 +18,14 @@ function debugLogin(){
 }
 function showCatalog(){
  const titles=[['Verdades','SUPERVERDADES'],['Retos','SUPERRETOS','SUPERRETOS GRUPALES']]
- modal('Cartas · '+cards.flat().length,'<div id="catalog"></div><button id="back">Volver a ajustes</button>')
+ modal('Cartas · '+cards.flat().filter(cardEnabled).length,'<div id="catalog"></div><button id="back">Volver a ajustes</button>')
  $('back').onclick=()=>$('settings').click()
  variants.forEach((types,i)=>types.forEach((category,j)=>{
   if(i===1&&!state.gaia&&category==='picante')return
   const block=document.createElement('details')
   const title=document.createElement('summary')
   const list=document.createElement('ol')
-  for(const card of cards[i].filter(c=>c.category===category)){
+  for(const card of cards[i].filter(c=>cardEnabled(c)&&c.category===category)){
    const row=document.createElement('li')
    row.textContent=card.text.replaceAll('{jugador}','X').replaceAll('{pasos}','X lugares')
     .replace(/\{(?:derecha|izquierda|enfrente|dosIzquierda)\}/g,'X').replaceAll('{rondaMasDos}','actual + 2 (máximo 5)').replaceAll('{secreto}','(Sorteo secreto)')

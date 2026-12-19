@@ -35,15 +35,20 @@ function resolvePlayers(text,count,turn){
  return text
 }
 
+// Keep the card in its shuffled position while Nico is absent.
+function cardEnabled(card){
+ return state.nico!==0||!card.text.includes('derecha de Nico')
+}
 function nicoOptions(count){
- return '<option value="">Elegí el número de Nico</option>'+Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'">Jugador '+(i+1)+'</option>').join('')
+ return '<option value="">Elegí el número de Nico</option><option value="0">Nico no juega</option>'+Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'">Jugador '+(i+1)+'</option>').join('')
 }
 function editNico(){
  modal('Número de Nico','<select aria-label="Número de Nico" id="nicoEdit">'+nicoOptions(state.players)+'</select><button class="primary" id="saveNico">Guardar</button>')
- $('nicoEdit').value=state.nico||''
+ $('nicoEdit').value=state.nico??''
  $('saveNico').onclick=()=>{
   if(!$('nicoEdit').value)return
   state.nico=Number($('nicoEdit').value)
+  refillIfNeeded();refreshDecks()
   save();panel.close()
  }
 }
