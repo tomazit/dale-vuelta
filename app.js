@@ -270,6 +270,11 @@ async function init(){
   }
   old.hashes[1]=hashes[1]
  }
+ // Text-only edits keep the same challenge indices in both Gaia modes.
+ if([401407940,-980035302].includes(old?.hashes?.[1]))old.hashes[1]=hashes[1]
+ if(old?.hashes?.[1]===hashes[1]&&old.open?.[0]===1&&[6,29].includes(old.open[1])){
+  old.open[2]=cards[1][old.open[1]].text
+ }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
