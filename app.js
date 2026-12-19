@@ -158,7 +158,7 @@ function reveal(animate=false){
  game.querySelector('.fire b').innerHTML=group?teamIcon+groupTitle:hot?superLogo(i):''
  game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
  $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
- game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':['Podés elegir no responder',hot?'Solo si todos aceptan. Pueden parar cuando quieran.':''][i]
+ game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':i===0?'Podés elegir no responder':''
  updatePenalty()
  if(!game.open)game.showModal()
  if(ignite){
@@ -233,6 +233,11 @@ async function init(){
  configureCards(old?.gaia??true)
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
+ // The rewritten supertruth keeps its place in saved decks.
+ if(old?.hashes?.[0]===-609500631){
+  old.hashes[0]=hashes[0]
+  if(old.open?.[0]===0&&old.open[1]===48)old.open[2]=cards[0][48].text
+ }
  // Before this update Gaia-off games used normal truths 0 and 2 through 31.
  if(old?.gaia===false&&old.piles?.[0]){
   const legacy=[0,...Array.from({length:30},(_,i)=>i+2)]
