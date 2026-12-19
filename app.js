@@ -136,7 +136,7 @@ function reveal(animate=false){
  const hot=category==='picante'
  const group=category==='grupal'
  game.classList.toggle('team',group)
- if(group)$('current').textContent='Lee el jugador '+state.turn
+ if(group)$('current').textContent='Extra · Sigue el jugador '+state.turn
  const ignite=(hot||group)&&animate
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
@@ -162,10 +162,11 @@ function finish(){
  if(!state.open)return
  clearTimeout(revealTimer)
  const [i,j]=state.open
- if(i===1&&cards[i][j].category==='grupal')state.groupDone=true
+ const group=i===1&&cards[i][j].category==='grupal'
+ if(group)state.groupDone=true
  if(i===1&&cards[i][j].category==='picante')state.superDone=true
  state.open=null
- completeTurn()
+ if(!group)completeTurn()
  refillIfNeeded()
  save();game.close();showTurn()
  refreshDecks()
@@ -173,10 +174,8 @@ function finish(){
 function canSwap(){
  if(!state.open?.[3]||requiredKind())return false
  const [i,j]=state.open
- if(i===1&&cards[i][j].category!=='normal'&&specialBudget()<0)return false
- if(i===1&&cards[i][j].category==='grupal'&&specialCount('grupal')<=ROUNDS-state.round)return false
- if(i===1&&cards[i][j].category==='picante'&&!state.superDone&&
-    state.piles[1].filter(k=>cards[1][k].category==='picante').length<=ROUNDS-state.round)return false
+ if(i===1&&cards[i][j].category==='grupal')return false
+ if(i===1&&cards[i][j].category==='picante'&&specialBudget()<0)return false
  return available(1-i).length>0
 }
 $('swap').onclick=()=>{
@@ -240,20 +239,36 @@ async function init(){
   old.hashes[1]=hashes[1]
   if(old.open?.[0]===1&&old.open[1]===28)old.open[2]=cards[1][28].text
  }
- // Map saved challenge indices across the metegol and Gaia updates.
- if(old?.piles?.[1]&&old.hashes[1]!==hashes[1]){
-  for(const normalCount of [51,49,48,44]){
-   const legacy=cards[1].map((_,j)=>j).filter(j=>j<normalCount||(cards[1][j].category!=='normal'&&(normalCount>=49||old.gaia!==false)))
-   if(old.hashes[1]!==fingerprint(legacy.map(j=>cards[1][j])))continue
-   const pile=old.piles[1].map(j=>legacy[j])
-   cards[1].forEach((_,j)=>{
-    if(!legacy.includes(j))pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
-   })
-   old.piles[1]=pile
-   for(const ref of [old.open,old.lastCard])if(ref?.[0]===1)ref[1]=legacy[ref[1]]
-   old.hashes[1]=hashes[1]
-   break
+ // Previous deck fingerprints and normal counts before removing index 26.
+ const previousCounts={
+  "50918629": 44,
+  "176475824": 48,
+  "1864397064": 53,
+  "1941138851": 51,
+  "2087016306": 49,
+  "-1803839658": 53,
+  "-1083573925": 51,
+  "-314851412": 49,
+  "-1926280696": 48,
+  "-1940566541": 44
+}
+ const count=previousCounts[old?.hashes?.[1]]
+ if(count&&old.piles?.[1]){
+  const remap=j=>j>=count?j-count+52:j>26?j-1:j
+  const pile=old.piles[1].filter(j=>j!==26).map(remap)
+  cards[1].forEach(({category},j)=>{
+   if((category==='normal'&&j>=count-1)||(category==='grupal'&&count<49&&!old.gaia))
+    pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+  })
+  old.piles[1]=pile
+  for(const key of ['open','lastCard']){
+   const ref=old[key]
+   if(ref?.[0]!==1)continue
+   if(ref[1]===26)old[key]=null
+   else if(ref[1]===11&&key==='open')ref[2]=cards[1][11].text
+   else ref[1]=remap(ref[1])
   }
+  old.hashes[1]=hashes[1]
  }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
@@ -274,7 +289,7 @@ async function init(){
  save();paint()
  $('settings').onclick=()=>{
 
- modal('Ajustes','<p>Jugadas · '+state.drawn+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
+ modal('Ajustes','<p>Cartas sacadas · '+state.drawn+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
  $('changeNico').hidden=!state.gaia
  $('changeNico').onclick=editNico
  $('positions').onclick=()=>{panel.close();editSeats()}
