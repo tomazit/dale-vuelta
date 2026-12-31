@@ -233,21 +233,22 @@ async function init(){
  configureCards(old?.gaia??true)
  // Restore only the decks whose contents still match the saved game.
  const hashes=cards.map(fingerprint)
- // The rewritten supertruth keeps its place in saved decks.
- if(old?.hashes?.[0]===-609500631){
-  old.hashes[0]=hashes[0]
-  if(old.open?.[0]===0&&old.open[1]===48)old.open[2]=cards[0][48].text
- }
- // Before this update Gaia-off games used normal truths 0 and 2 through 31.
- if(old?.gaia===false&&old.piles?.[0]){
-  const legacy=[0,...Array.from({length:30},(_,i)=>i+2)]
-  if(old.hashes?.[0]===fingerprint(legacy.map(j=>cards[0][j]))){
+ // Preserve saved truth positions when both categories gain new questions.
+ if(old?.piles?.[0]){
+  const previous=cards[0].map((_,j)=>j).filter(j=>j<33||(j>=51&&j<71))
+  const limited=previous.slice(0,32).filter(j=>j!==1)
+  const saved=old.hashes?.[0]
+  const matches=indices=>saved===fingerprint(indices.map(j=>cards[0][j]))
+  const legacy=saved===-609500631||matches(previous)?previous:
+   old.gaia===false&&matches(limited)?limited:null
+  if(legacy){
    const pile=old.piles[0].map(j=>legacy[j])
    cards[0].forEach((_,j)=>{
     if(!legacy.includes(j))pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
    })
    old.piles[0]=pile
    for(const ref of [old.open,old.lastCard])if(ref?.[0]===0)ref[1]=legacy[ref[1]]
+   if(saved===-609500631&&old.open?.[0]===0&&old.open[1]===66)old.open[2]=cards[0][66].text
    old.hashes[0]=hashes[0]
   }
  }
