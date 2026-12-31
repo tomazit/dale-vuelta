@@ -242,3 +242,48 @@ footer:empty{display:none}
 #gaia:checked{background:#ff329c}
 #gaia:before{content:"";display:block;border-radius:50%;width:24px;height:24px;background:white;transition:transform .18s}
 #gaia:checked:before{transform:translateX(24px)}
+#decks{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ width:min(91vw,calc(58dvh - 79px),740px);
+ gap:36px clamp(12px,3vw,26px);
+ margin-bottom:6px
+}
+#decks .deck{width:100%}
+.deck.nunca strong,.deck.probable strong{
+ top:60%;padding-inline:9%;font-size:9cqw;line-height:1.04;text-wrap:balance
+}
+.deck.probable strong{font-size:7.8cqw;top:61%}
+.deck.nunca small,.deck.probable small{top:81%}
+.deck:nth-child(3){animation-delay:.12s}
+.deck:nth-child(4){animation-delay:.18s}
+#game.shared article small{font-size:clamp(16px,4.6vw,22px);line-height:1.25;text-wrap:balance}
+#game.shared article p{text-wrap:balance}
+#game.shared #swap{font-size:14px}
+@media(orientation:portrait){
+ main{padding:2dvh 0 1dvh;gap:clamp(14px,2.4dvh,32px)}
+ h1{width:78vw}
+ header{top:max(1.2dvh,env(safe-area-inset-top));right:1.4vw}
+ #decks{width:min(91vw,calc(59dvh - 78px),740px)}
+ .deck em{top:calc(100% + 11px);font-size:clamp(11px,4.7cqw,15px)}
+}
+@media(max-width:520px){
+ #decks{width:min(91vw,calc(62dvh - 125px));min-width:240px;row-gap:32px}
+ #decks .deck small{font-size:max(9px,5.7cqw)}
+ #random{min-height:46px;width:100%}
+ h1{width:73vw}
+ .controls{width:min(86vw,345px)}
+ .turn-picker{width:100%;justify-content:space-between}
+}
+@media(orientation:landscape){
+ #decks{grid-template-columns:repeat(4,minmax(0,1fr));width:min(92vw,163dvh,1550px);margin-bottom:30px;gap:min(2vw,32px)}
+}
+@media(orientation:landscape) and (max-height:610px){
+ main{gap:12px;padding:8px 0}
+ h1{width:65dvh}
+ #decks{width:min(90vw,calc(245dvh - 390px));margin-bottom:23px}
+ #decks .deck em{font-size:10px;top:calc(100% + 10px)}
+}
+#decks .deck.group small{top:83%}
+#decks .deck em{text-shadow:0 1px 4px #14000e,0 0 6px #14000e;color:#ffd7ed}
+#game.shared #current{font-size:clamp(11px,3.2vw,14px)}

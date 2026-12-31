@@ -1,7 +1,9 @@
 const $=id=>document.getElementById(id)
 const decks=[
  {key:'verdad',name:'Verdad',color:'#ffe4f6',edge:'#bc76a6'},
- {key:'reto',name:'Reto',color:'#ff60b8',edge:'#e30070'}
+ {key:'reto',name:'Reto',color:'#ff60b8',edge:'#e30070'},
+ {key:'nunca',name:'Yo nunca nunca',color:'#82f3e6',edge:'#148b96'},
+ {key:'probable',name:'Quién es más probable',color:'#c7adff',edge:'#7444c9'}
 ]
 const panel=$('panel'),game=$('game'),random=$('random')
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
@@ -28,7 +30,8 @@ function superLogo(i){
  const label='SUPER'+decks[i].name.toUpperCase()
  return `<img class="super-logo" src="${label.toLowerCase()}.webp" alt="${label}">`
 }
-const variants=[['normal','picante'],['normal','picante','grupal']]
+const variants=[['normal','picante'],['normal','picante','grupal'],['normal'],['normal']]
+const swapTargets=[1,0,3,2]
 const groupTitle=superLogo(1)+'<span class="group-label">GRUPAL</span>'
 function updateDeck(b,i){
  const pile=available(i), n=pile.length
@@ -43,7 +46,7 @@ function updateDeck(b,i){
 function paint(){
  showTurn()
 
- $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}${i?teamIcon:""}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
+ $('decks').innerHTML=decks.map(({key,name,color,edge},i)=>`<button class="deck ${key}" style="--tone:${color};--edge:${edge}">${flames}${artwork(i)}${i===1?teamIcon:""}<strong>${name}</strong><small></small>${i===0?'<em>No seas trolo</em>':''}</button>`).join('')
  $('decks').querySelectorAll('.deck').forEach((b,i)=>{
   b.onclick=()=>draw(i)
  })
@@ -63,7 +66,7 @@ function draw(i,randomDraw=false,swap=false){
  state.open=[i,j,resolvePlayers(cards[i][j].text,state.players,state.turn),randomDraw]
  save()
  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
- if(swap&&motion)swapPreview()
+ if(swap&&motion&&i<2)swapPreview()
  else if(randomDraw&&motion)shufflePreview()
  else reveal(true)
 }
@@ -134,7 +137,7 @@ function secretKiss(){
 function updatePenalty(){
  const pair=secretKiss()
  const button=$('failed')
- button.hidden=pair&&!Number.isInteger(state.open[4])
+ button.hidden=state.open[0]>=2||pair&&!Number.isInteger(state.open[4])
  button.textContent=pair?'No cumplieron':'No cumplió'
  button.setAttribute('aria-label',pair?'No cumplieron, sumar un shot a cada uno':'No cumplió, sumar un shot')
  if(pair&&state.open[4]===true)game.querySelector('footer').textContent='Sorteo anterior sin número guardado. Podés registrar los shots en Ajustes.'
@@ -153,13 +156,19 @@ function reveal(animate=false){
  game.classList.toggle('ignite',ignite)
  $('done').disabled=ignite
  $('swap').hidden=!canSwap()
- $('swap').textContent='Cambiar a '+decks[1-i].name
+ $('swap').textContent='Cambiar a '+decks[swapTargets[i]].name
  game.querySelector('article small').innerHTML=group?groupTitle:hot?superLogo(i):decks[i].name+' · Normal'
  game.querySelector('.fire b').innerHTML=group?teamIcon+groupTitle:hot?superLogo(i):''
  game.querySelector('p').textContent=state.open[2].replaceAll('{secreto}','').trim()
  $('secret').hidden=!state.open[2].includes('{secreto}')||!!state.open[4]
  game.querySelector('footer').textContent=group?'Participa toda la ronda · Vale pasar o jugar sin alcohol':i===0?'Podés elegir no responder':''
  updatePenalty()
+ game.classList.toggle('shared',i>=2)
+ if(i>=2){
+  $('current').textContent='Juegan todos · Lee el jugador '+state.turn
+  game.querySelector('article small').textContent=i===2?'Yo nunca nunca…':'¿Quién es más probable que…'
+  game.querySelector('footer').textContent=i===2?'Quienes lo hicieron levantan la mano.':'A la cuenta de tres, señalen a alguien.'
+ }
  if(!game.open)game.showModal()
  if(ignite){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -189,7 +198,7 @@ function canSwap(){
  const [i,j]=state.open
  if(i===1&&cards[i][j].category==='grupal')return false
  if(i===1&&cards[i][j].category==='picante'&&specialBudget()<0)return false
- return available(1-i).length>0
+ return available(swapTargets[i]).length>0
 }
 $('swap').onclick=()=>{
  if(!canSwap()||game.classList.contains('shuffling')||$('done').disabled)return
@@ -197,10 +206,10 @@ $('swap').onclick=()=>{
  updateDeck($('decks').querySelectorAll('.deck')[i],i)
  state.open=null
  game.close()
- draw(1-i,false,true)
+ draw(swapTargets[i],false,true)
 }
 $('failed').onclick=()=>{
- if(!state.open||$('done').disabled||game.classList.contains('shuffling'))return
+ if(!state.open||state.open[0]>=2||$('done').disabled||game.classList.contains('shuffling'))return
  const players=[state.turn]
  if(secretKiss()){
   const partner=state.open[4]
@@ -221,7 +230,7 @@ let data
 const fingerprint=value=>JSON.stringify(value).split('').reduce((h,c)=>Math.imul(h,31)+c.charCodeAt(0)|0,0)
 function configureCards(gaia){
  cards=decks.map(({key},i)=>
-  (i===0||gaia?variants[i]:['normal','grupal']).flatMap(category=>data[key][category].map(text=>({text,category})))
+  (i!==1||gaia?variants[i]:['normal','grupal']).flatMap(category=>data[key][category].map(text=>({text,category})))
  )
 
 }

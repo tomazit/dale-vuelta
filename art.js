@@ -1,6 +1,8 @@
 const suits=[
 '<path d="M-81 0Q0-100 81 0Q0 100-81 0Z" fill="#fffafd"/><circle r="43" fill="url(#metal)"/><circle r="25" fill="currentColor"/><circle cx="9" cy="-10" r="9" fill="white" stroke="none"/><path class="rays" d="M0-64v-18M-35-57l-9-17M35-57l9-17M0 64v18M-35 57l-9 17M35 57l9 17" fill="none"/>',
-'<path d="M14-88L-62 13H-9L-24 88 66-23H9L35-88Z" fill="url(#metal)"/><path class="rays" d="M-54-30l-17-10M-37-51l-14-20M49 24l21 11M33 48l14 19" fill="none"/>'
+'<path d="M14-88L-62 13H-9L-24 88 66-23H9L35-88Z" fill="url(#metal)"/><path class="rays" d="M-54-30l-17-10M-37-51l-14-20M49 24l21 11M33 48l14 19" fill="none"/>',
+'<g stroke-linejoin="round"><circle cx="46" cy="-52" r="29" fill="#fff4be"/><path d="M46-81v58m-29-29h58M26-72l40 40" fill="none" stroke-width="4"/><path d="M-76-55H76L0 23Z" fill="#fffafc"/><path d="M-55-33Q-27-42 0-32T54-33L0 23Z" fill="url(#metal)"/><path d="M-22-21L-49-86" fill="none"/><circle cx="-25" cy="-28" r="12" fill="#ff529c"/><path d="M-5 20H5V66L37 76H-37L-5 66Z" fill="url(#metal)"/></g>',
+'<g><circle r="71" fill="url(#metal)"/><circle r="53" fill="#fff4fe"/><circle r="35" fill="url(#metal)"/><circle r="16" fill="#ff79be"/><path d="M-6 6L6-21 10-10 55-55 57-78 79-97 79-77 98-77 77-55 59-53 15-6 25-3Z" fill="#fff4fe" stroke-width="5"/></g>'
 ]
 function artwork(i){
 const spark='<path d="M0-16Q2-2 13 0Q2 2 0 16Q-2 2-13 0Q-2-2 0-16"/>'

@@ -36,7 +36,7 @@ function specialBudget(){
 function available(i){
  if(finished())return []
  const pile=state.piles[i],forced=requiredKind()
- if(!i)return forced||state.round===ROUNDS?[]:pile
+ if(i!==1)return forced||state.round===ROUNDS?[]:pile
  const reserve=ROUNDS-(state.round||1)
  const individuals=specialCount('picante')
  const spare=specialBudget()>0

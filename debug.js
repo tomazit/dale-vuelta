@@ -17,7 +17,7 @@ function debugLogin(){
  }
 }
 function showCatalog(){
- const titles=[['Verdades','SUPERVERDADES'],['Retos','SUPERRETOS','SUPERRETOS GRUPALES']]
+ const titles=[['Verdades','SUPERVERDADES'],['Retos','SUPERRETOS','SUPERRETOS GRUPALES'],[decks[2].name],[decks[3].name]]
  modal('Cartas · '+cards.flat().filter(cardEnabled).length,'<div id="catalog"></div><button id="back">Volver a ajustes</button>')
  $('back').onclick=()=>$('settings').click()
  variants.forEach((types,i)=>types.forEach((category,j)=>{
