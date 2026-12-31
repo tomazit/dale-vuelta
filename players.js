@@ -4,12 +4,6 @@ function eligible(text,count){
  return playerSlots(text).length<count && (count>=3||!/{dosIzquierda}|{secreto}/.test(text))
 }
 function resolvePlayers(text,count,turn){
- if(text.includes('derecha de Nico')&&state.nico){
-  const right=neighbor(state.nico,1)
-  if(turn===state.nico)return 'Nico, jugá toda la ronda de la mano del jugador '+right+', que está a tu derecha.'
-  if(turn===right)return 'Ya estás a la derecha de Nico (jugador '+state.nico+'). Jugá toda la ronda de su mano.'
-  return 'Cambiá de lugar con el jugador '+right+', que está a la derecha de Nico (jugador '+state.nico+'). Jugá toda la ronda de la mano de Nico.'
- }
  const offset=steps=>state.order[(state.order.indexOf(turn)+steps+count)%count]
  text=text.replaceAll('{derecha}',offset(1))
           .replaceAll('{rondaMasDos}',Math.min(ROUNDS,state.round+2))
@@ -35,23 +29,6 @@ function resolvePlayers(text,count,turn){
  return text
 }
 
-// Keep the card in its shuffled position while Nico is absent.
-function cardEnabled(card){
- return state.nico!==0||!card.text.includes('derecha de Nico')
-}
-function nicoOptions(count){
- return '<option value="">Elegí el número de Nico</option><option value="0">Nico no juega</option>'+Array.from({length:count},(_,i)=>'<option value="'+(i+1)+'">Jugador '+(i+1)+'</option>').join('')
-}
-function editNico(){
- modal('Número de Nico','<select aria-label="Número de Nico" id="nicoEdit">'+nicoOptions(state.players)+'</select><button class="primary" id="saveNico">Guardar</button>')
- $('nicoEdit').value=state.nico??''
- $('saveNico').onclick=()=>{
-  if(!$('nicoEdit').value)return
-  state.nico=Number($('nicoEdit').value)
-  refillIfNeeded();refreshDecks()
-  save();panel.close()
- }
-}
 function showSetup(resume=false){
  const setup=$('setup'),input=$('count')
  const gaia=$('gaia')
@@ -60,10 +37,6 @@ function showSetup(resume=false){
  const valid=()=>Number.isSafeInteger(input.valueAsNumber)&&input.valueAsNumber<=23&&input.valueAsNumber>=2
  function refresh(){
   const n=input.valueAsNumber
-  $('nicoBox').hidden=$('nico').disabled=!gaia.checked
-  const selected=$('nico').value
-  $('nico').innerHTML=nicoOptions(valid()?n:0)
-  $('nico').value=selected||''
   $('less').disabled=!valid()||n===2
   $('more').disabled=!valid()||n===23
   $('start').disabled=!valid()
@@ -89,7 +62,6 @@ function showSetup(resume=false){
   state.gaia=gaia.checked
   configureCards(state.gaia)
   state.hashes=cards.map(fingerprint)
-  state.nico=state.gaia?Number($('nico').value):null
   state.drawn=0
   state.lastCard=null
   state.turn=1
@@ -104,7 +76,6 @@ function showSetup(resume=false){
   save();paint()
   if(state.open)reveal()
  }
- $('nico').innerHTML=''
  refresh()
  setup.showModal()
 }

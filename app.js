@@ -290,16 +290,20 @@ async function init(){
  const count=previousCounts[savedHash]
  const recent=[401407940,-980035302,1680603749,192561241].includes(savedHash)
  // Map the old positions by category, since each category grew independently.
- const limits={normal:51,picante:23,grupal:8}
+ const limits={normal:51,picante:22,grupal:8}
  const previous=cards[1].map((_,j)=>j).filter(j=>{
   const {category}=cards[1][j]
   const offset=cards[1].findIndex(c=>c.category===category)
   return j-offset<limits[category]
  })
- const matches=indices=>savedHash===fingerprint(indices.map(j=>cards[1][j]))
- const legacy=matches(previous)?previous:previous.slice(0,-1)
+ // Keep a gap for the retired card in older saved decks.
+ const withSpecials=old?.gaia!==false
+ if(withSpecials)previous.splice(55,0,null)
+ const matches=(indices,hash)=>withSpecials?savedHash===hash:
+  savedHash===fingerprint(indices.map(j=>cards[1][j]))
+ const legacy=matches(previous,-1071717113)?previous:previous.slice(0,-1)
  const older=count||recent
- if(old?.piles?.[1]&&(older||matches(legacy))){
+ if(old?.piles?.[1]&&(older||matches(legacy,134842051))){
   const remap=j=>{
    if(!older)return legacy[j]
    if(count){
@@ -328,6 +332,18 @@ async function init(){
   }
   old.hashes[1]=hashes[1]
  }
+ if(old?.piles?.[1]&&savedHash===324777789){
+  const removed=96
+  const remap=index=>index>removed?index-1:index
+  old.piles[1]=old.piles[1].filter(index=>index!==removed).map(remap)
+  for(const key of ['open','lastCard']){
+   const ref=old[key]
+   if(ref?.[0]!==1)continue
+   if(ref[1]===removed)old[key]=null
+   else ref[1]=remap(ref[1])
+  }
+  old.hashes[1]=hashes[1]
+ }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
  state={
   hashes,
@@ -335,7 +351,6 @@ async function init(){
   lastCard:old?.lastCard,
   gaia:old?.gaia??true,
   players:old?.players,
-  nico:old?.nico,
   shots:old?.shots??{},
   turn:old?.turn||1,
   piles:cards.map((deck,i)=>unchanged(i)?old.piles[i]:shuffled(deck)),
@@ -347,9 +362,7 @@ async function init(){
  save();paint()
  $('settings').onclick=()=>{
 
- modal('Ajustes','<p>Cartas sacadas · '+state.drawn+'</p><button id="changeNico">Número de Nico</button><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
- $('changeNico').hidden=!state.gaia
- $('changeNico').onclick=editNico
+ modal('Ajustes','<p>Cartas sacadas · '+state.drawn+'</p><button id="positions">Posiciones de la ronda</button><button id="shots">Shots por jugador</button><button id="reset">Nueva partida</button><button id="debug">debug</button>')
  $('positions').onclick=()=>{panel.close();editSeats()}
  $('debug').onclick=debugLogin
  $('shots').onclick=showShots
@@ -357,7 +370,6 @@ async function init(){
  }
  if(!state.players)showSetup(true)
  else if(state.open)reveal()
- else if(state.gaia&&state.nico==null)editNico()
 }
 init().catch(()=>{document.querySelector('h1').textContent='No se pudieron cargar las cartas';random.textContent='Reintentar';random.onclick=()=>location.reload()})
 if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js')

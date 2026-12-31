@@ -58,9 +58,9 @@ function reposition(order,who,how,target){
 }
 function promptMove(){
  const text=state.open?.[2]||''
- if(!/^(Cambiate de lugar|Cambiá de lugar|Sentate a la izquierda)/.test(text))return false
+ if(!/^(Cambiate de lugar|Sentate a la izquierda)/.test(text))return false
  const target=Number(text.match(/jugador (\d+)/)?.[1])
- editSeats({how:text.startsWith('Sentate')?'left':'swap',target:target||(/Nico/.test(text)?0:neighbor(state.turn,-1)),temporary:text.includes('ronda')})
+ editSeats({how:text.startsWith('Sentate')?'left':'swap',target:target||neighbor(state.turn,-1),temporary:text.includes('ronda')})
  return true
 }
 function editSeats(suggestion){
@@ -74,7 +74,7 @@ function editSeats(suggestion){
  $('temporary').checked=!!suggestion?.temporary
  $('skipSeat').hidden=!suggestion
  $('seatTitle').textContent=suggestion?'¿Se movieron?':'Posiciones'
- $('seatHint').textContent=suggestion?.target===0?'Elegí al jugador que estaba a la derecha de Nico.':'Orden de izquierda a derecha. El último conecta con el primero.'
+ $('seatHint').textContent='Orden de izquierda a derecha. El último conecta con el primero.'
  function preview(){
   for(const opt of dest.options)opt.disabled=opt.value===who.value
   if(dest.value===who.value)dest.value=''
