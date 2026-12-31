@@ -279,38 +279,43 @@ async function init(){
  const savedHash=old?.hashes?.[1]
  const count=previousCounts[savedHash]
  const recent=[401407940,-980035302,1680603749,192561241].includes(savedHash)
- if((count||recent)&&old.piles?.[1]){
-  // First normalize older layouts, then remove the imitation and insert Leo's group card.
+ // Map the old positions by category, since each category grew independently.
+ const limits={normal:51,picante:23,grupal:8}
+ const previous=cards[1].map((_,j)=>j).filter(j=>{
+  const {category}=cards[1][j]
+  const offset=cards[1].findIndex(c=>c.category===category)
+  return j-offset<limits[category]
+ })
+ const matches=indices=>savedHash===fingerprint(indices.map(j=>cards[1][j]))
+ const legacy=matches(previous)?previous:previous.slice(0,-1)
+ const older=count||recent
+ if(old?.piles?.[1]&&(older||matches(legacy))){
   const remap=j=>{
+   if(!older)return legacy[j]
    if(count){
     if(j===26)return null
     if(j>=count)j=j-count+52
     else if(j>26)j--
    }
-   return j===15?null:j>15?j-1:j
+   return j===15?null:previous[j>15?j-1:j]
   }
-  const pile=old.piles[1].map(remap).filter(j=>j!==null)
+  const pile=old.piles[1].map(remap).filter(j=>j!=null)
+  const retained=new Set(older?previous.slice(0,-2):legacy)
   cards[1].forEach(({category},j)=>{
    const missing=count&&((category==='normal'&&j>=count-2)||(category==='grupal'&&count<49&&!old.gaia))
-   if(missing||j>=cards[1].length-2)pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
+   if(missing||!retained.has(j))pile.splice(Math.floor(Math.random()*(pile.length+1)),0,j)
   })
   old.piles[1]=pile
   for(const key of ['open','lastCard']){
    const ref=old[key]
    if(ref?.[0]!==1)continue
    const j=remap(ref[1])
-   if(j===null)old[key]=null
+   if(j==null)old[key]=null
    else {
     ref[1]=j
     if(key==='open'&&[6,11,28].includes(j))ref[2]=cards[1][j].text
    }
   }
-  old.hashes[1]=hashes[1]
- }
- // Append disparejo at a random position without resetting an active game.
- if(old?.piles?.[1]&&old.hashes?.[1]===fingerprint(cards[1].slice(0,-1))){
-  const pile=old.piles[1]
-  pile.splice(Math.floor(Math.random()*(pile.length+1)),0,cards[1].length-1)
   old.hashes[1]=hashes[1]
  }
  const unchanged=i=>hashes[i]===old?.hashes?.[i]&&Array.isArray(old?.piles?.[i])
